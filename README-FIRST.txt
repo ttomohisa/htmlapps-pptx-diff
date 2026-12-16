@@ -3,7 +3,8 @@ PPTX Diff
 
 To use the app, open pptx-diff.html and select the original and revised .pptx
 files. The comparison runs in your browser. Read README.md or README.ja.md
-for supported formats, limitations and report privacy.
+for supported formats, limitations and report privacy. You can export all
+slides or only the filtered results, with or without speaker note changes.
 
 For development, read AGENTS.md and APP_SPEC.md first. Edit
 src/index.template.html, not the generated HTML. Run build-standalone.bat

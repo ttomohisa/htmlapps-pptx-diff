@@ -322,10 +322,14 @@ async function main(){
           await page.locator('#reviewPreviewTab').click();
           await page.locator('#visualCompare').waitFor({state:'visible'});
         }else{
-          const listBox=await page.locator('#matchList').boundingBox();
-          const previewBox=await page.locator('#visualCompare').boundingBox();
-          assert.ok(listBox&&previewBox&&previewBox.y+previewBox.height<=listBox.y+3,'side-by-side preview occupies the full top row above the list');
-          const layoutBox=await page.locator('#reviewLayout').boundingBox();
+          // A smooth document scroll can still be running after the preview
+          // action. Compare layout bounds from one browser frame.
+          const {listBox,previewBox,layoutBox}=await page.evaluate(()=>Object.fromEntries(
+            ['matchList','visualCompare','reviewLayout'].map((id,index)=>[
+              ['listBox','previewBox','layoutBox'][index],document.getElementById(id).getBoundingClientRect().toJSON()
+            ])
+          ));
+          assert.ok(listBox.width>0&&previewBox.width>0&&previewBox.bottom<=listBox.top+3,'side-by-side preview occupies the full top row above the list');
           assert.ok(previewBox.width>layoutBox.width*.95,'side-by-side preview spans the result width');
           const thumbWidth=await page.locator('#matchList .match-thumb').first().evaluate(el=>el.getBoundingClientRect().width);
           assert.ok(thumbWidth>35&&thumbWidth<=108,'slide list thumbnails stay compact under the full-width preview: '+thumbWidth);
@@ -540,5 +544,5 @@ async function main(){
     }
   }finally{await browser.close();}
 }
-module.exports={pptx};
-if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports={pptx,makeZip,slideXml};
+if(require.main===module)main().then(()=>require('./report-controls.browser.cjs').main(chromium)).catch(error=>{console.error(error);process.exitCode=1;});
