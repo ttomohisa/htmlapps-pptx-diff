@@ -56,15 +56,17 @@ The builder uses Windows PowerShell and `tar.exe`; Node.js, Python, and a local 
 
 ## Usage
 
-1. Add the **Original** PowerPoint file.
-2. Add the **Revised** PowerPoint file.
+1. Under **Original**, choose the earlier .pptx file. On desktop you can also drop it into that area.
+2. Under **Revised**, choose the newer .pptx file. Use the arrows between the files to swap them.
 3. Select **Compare slides**.
 4. Review the first slide in **Visual compare**; use the pager to move between slides.
 5. Review the matched slide list. Slides can be marked Unchanged, Changed, Added, Removed, Moved, or Review.
 6. Expand **View changes** for text, number, object, image, layout, formatting, and speaker-note differences. Select a row or use Show in preview to return to that slide.
 7. Switch between **Side by side**, **Overlay**, **Split**, and **Blink**. Difference markers can be hidden without re-rendering the slide.
 8. Use the category filters or **Changed slides only** to narrow the result list.
-9. Use **Save comparison as HTML** when you need an offline report. Choose a file name in the confirmation dialog. The app asks for confirmation because the report can contain presentation text, images, and speaker notes.
+9. Select **Save comparison as HTML** and choose a file name. The report includes **all slides**, even when you filter the view. Check text, images and speaker notes before sharing.
+
+Open **? → How to use & notes → About this app** for the version, UTC build time and license texts. The desktop footer also links to GitHub. The comparison and Help work offline; opening GitHub requires a connection.
 
 ### Visual comparison
 

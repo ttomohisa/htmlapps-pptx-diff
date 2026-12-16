@@ -1,5 +1,38 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync('src/index.template.html','utf8');
-test('phone informational footer only',()=>assert.ok(html.includes('@media (max-width: 760px) { body > footer { display: none; } }')));
-test('build version belongs to final Help metadata',()=>{assert.match(html, /class="help-build"/);assert.equal((html.match(/id="buildVersion"/g)||[]).length,1);const start=html.lastIndexOf('<dialog',html.indexOf('id="helpDialog"'));const end=html.indexOf('</dialog>',start);assert.ok(html.indexOf('id="buildVersion"')>start&&html.indexOf('id="buildVersion"')<end);});
-test('all metadata IDs occur once in final Help child',()=>{const start=html.lastIndexOf('<dialog',html.indexOf('id="helpDialog"'));const end=html.indexOf('</dialog>',start);const help=html.slice(start,end);for(const id of ["buildVersion", "builtAt", "dependencyCount"]){assert.equal(html.split('id="'+id+'"').length-1,1);assert.ok(help.includes('id="'+id+'"'));}assert.match(help,/<section class="help-build">[\s\S]*<\/section>\s*<\/div>\s*$/);});
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const html = read('src/index.template.html');
+const help = html.slice(html.indexOf('<dialog id="helpDialog"'), html.indexOf('</dialog>', html.indexOf('id="helpDialog"')));
+
+test('version moves out of the header; only the informational footer hides on phones', () => {
+  assert.doesNotMatch(html, /versionBadge|version-badge/);
+  assert.ok(html.includes('@media (max-width: 760px) { body > footer { display: none; } }'));
+  const footer = html.match(/<footer>[\s\S]+?<\/footer>/)[0];
+  assert.match(footer, /id="footerVersion"/);
+  assert.match(footer, /MIT License/);
+  assert.match(footer, /href="https:\/\/github.com\/ttomohisa\/htmlapps-pptx-diff"/);
+});
+
+test('final Help section includes version, generated UTC and both license texts', () => {
+  assert.match(help, /<section class="help-build">\s*<details class="build-details">[\s\S]*<\/details>\s*<\/section>\s*<\/div>\s*$/);
+  for (const id of ['buildVersion', 'builtAt', 'appLicenseText', 'rendererLicenseText']) {
+    const pattern = new RegExp('id="' + id + '"', 'g');
+    assert.equal(html.match(pattern)?.length, 1, id);
+    assert.match(help, pattern);
+  }
+  assert.match(help, /class="about-icon"[\s\S]*?class="about-chevron"/);
+  assert.ok(help.includes(read('LICENSE').trim()));
+  assert.match(help, /@aiden0z\/pptx-renderer/);
+  assert.match(help, /Apache License[\s\S]+Version 2\.0, January 2004[\s\S]+END OF TERMS AND CONDITIONS/);
+});
+
+test('the two native pickers and their visible actions retain distinct slot labels', () => {
+  for (const slot of ['original','revised']) {
+    assert.ok(html.includes('id="' + slot + 'Label"'));
+    assert.match(html, new RegExp('id="' + slot + 'Input"[^>]*aria-labelledby="' + slot + 'Label"'));
+    assert.match(html, new RegExp('data-pick="' + slot + '"[^>]*aria-labelledby="' + slot + 'Label ' + slot + 'Pick"'));
+    assert.match(html, new RegExp('data-pick="' + slot + '"[^>]*aria-labelledby="' + slot + 'Label ' + slot + 'Replace"'));
+  }
+});

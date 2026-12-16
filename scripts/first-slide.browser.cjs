@@ -135,7 +135,15 @@ async function main(){
         assert.equal(await page.locator('.drop-empty [data-pick]').count(),2,'both file chooser buttons remain');
         assert.equal(await page.locator('.file-panel-index').count(),0,'file slot numbers are removed');
         const emptyDrop=await page.locator('#originalDrop').evaluate(el=>getComputedStyle(el).borderTopStyle);
-        assert.equal(emptyDrop,'dashed','empty drop area retains a visible drop target');
+        if(width>760){
+          assert.equal(emptyDrop,'dashed','desktop keeps a visible drop target');
+        }else{
+          assert.equal(emptyDrop,'none','phone picker needs no second outline');
+          const chooser=page.locator('#originalEmpty [data-pick]');
+          assert.equal(await chooser.isVisible(),true,'phone file picker remains visible');
+          assert.ok((await chooser.boundingBox()).height>=44,'phone picker is easy to tap');
+          assert.equal(await page.locator('#originalEmpty .drop-zone-title').isVisible(),false);
+        }
         const panelStyle=await page.locator('.file-panel').first().evaluate(el=>{const s=getComputedStyle(el);return [s.borderTopWidth,s.boxShadow,s.backgroundColor];});
         assert.deepEqual(panelStyle,['0px','none','rgba(0, 0, 0, 0)'],'no enclosing card around file picker');
         const preview=async(slot,name,label)=>page.locator('#'+slot+'Input').setInputFiles({
@@ -324,17 +332,20 @@ async function main(){
         await page.waitForFunction(()=>document.querySelectorAll('#visualCompare [data-visual-entry-id].is-active').length>0,{timeout:5000});
         assert.equal(await page.locator('#visualHighlightToggle').getAttribute('aria-pressed'),'true');
         assert.equal(await page.locator('#visualCompareNote').count(),0,'renderer detail is not exposed as a preview note');
-        const originalSideScroll=await page.evaluate(()=>window.scrollY);
-        const originalSidePager=await page.locator('#visualNavPosition').boundingBox();
-        const originalSideViewport=await page.locator('#visualStageViewport').boundingBox();
+        // Smooth scrolling can still be running after "Show in preview".
+        // Capture the scroll offset and both boxes in the same animation frame.
+        const pagerGeometry=()=>page.evaluate(()=>({
+          scroll:window.scrollY,
+          pager:document.querySelector('#visualNavPosition').getBoundingClientRect().toJSON(),
+          viewport:document.querySelector('#visualStageViewport').getBoundingClientRect().toJSON()
+        }));
+        const {scroll:originalSideScroll,pager:originalSidePager,viewport:originalSideViewport}=await pagerGeometry();
         const originalSideLabelCount=await page.locator('#visualMarkerHost .visual-marker-button').count();
         assert.ok(originalSideLabelCount>0,'changed slide has change markers');
         await page.locator('#visualNextButton').click();
         assert.equal(await page.locator('#visualMarkerHost .visual-marker-button').count(),0,'unchanged slide has no change markers');
         assert.equal(await page.locator('#visualChangeControls').isVisible(),false,'unchanged slide has no change navigation');
-        const unchangedPager=await page.locator('#visualNavPosition').boundingBox();
-        const unchangedViewport=await page.locator('#visualStageViewport').boundingBox();
-        const unchangedScroll=await page.evaluate(()=>window.scrollY);
+        const {scroll:unchangedScroll,pager:unchangedPager,viewport:unchangedViewport}=await pagerGeometry();
         const pagerDiagnostic=JSON.stringify({originalSidePager,unchangedPager,originalSideViewport,unchangedViewport,originalSideScroll,unchangedScroll});
         assert.ok(Math.abs(unchangedPager.y+unchangedScroll-originalSidePager.y-originalSideScroll)<=1,'pager stays at same document position after unchanged slide: '+pagerDiagnostic);
         assert.ok(Math.abs((unchangedPager.y-unchangedViewport.y)-(originalSidePager.y-originalSideViewport.y))<=1,'pager stays directly under fixed viewport: '+pagerDiagnostic);
@@ -342,10 +353,15 @@ async function main(){
         await page.locator('#visualPrevButton').click();
 
         // Navigation stays beside the slide instead of at the distant section heading.
-        const stageBox=await page.locator('#visualStageViewport').boundingBox();
-        const overflowAt100=await page.locator('#visualStageViewport').evaluate(el=>({scroll:el.scrollHeight,visible:el.clientHeight}));
+        const {stageBox,navBox,overflowAt100}=await page.evaluate(()=>{
+          const stage=document.querySelector('#visualStageViewport');
+          return {
+            stageBox:stage.getBoundingClientRect().toJSON(),
+            navBox:document.querySelector('#visualCompare .visual-nav').getBoundingClientRect().toJSON(),
+            overflowAt100:{scroll:stage.scrollHeight,visible:stage.clientHeight}
+          };
+        });
         assert.ok(overflowAt100.scroll<=overflowAt100.visible+3,'slide content is not clipped behind an internal scrollbar at 100%: '+JSON.stringify(overflowAt100));
-        const navBox=await page.locator('#visualCompare .visual-nav').boundingBox();
         assert.ok(stageBox&&navBox&&navBox.y>=stageBox.y+stageBox.height-1&&navBox.y<=stageBox.y+stageBox.height+48,'slide navigation is immediately below the viewport');
 
         // Zoom is a single segmented control: minus / clickable percentage / plus.
@@ -478,15 +494,12 @@ async function main(){
         if(width===360) await page.locator('#reviewPreviewTab').click();
         await page.locator('[data-visual-mode="side"]').click();
         const beforeMissing=await visualFrame();
-        const scrollBeforeMissing=await page.evaluate(()=>window.scrollY);
-        const frameBeforeMissing=await page.locator('#visualStageViewport').boundingBox();
-        const pagerBeforeMissing=await page.locator('#visualNavPosition').boundingBox();
+        const {scroll:scrollBeforeMissing,pager:pagerBeforeMissing,viewport:frameBeforeMissing}=await pagerGeometry();
         assert.equal(await page.locator('#visualChangeControls').isVisible(),false,'unchanged first slide has no changes');
         await page.locator('#visualNextButton').click();
         assert.equal(await page.locator('#visualCompareStage .visual-placeholder-canvas').count(),1,'missing slide has full-size visual placeholder');
-        const afterMissing=await visualFrame(),pagerAfterMissing=await page.locator('#visualNavPosition').boundingBox();
-        const scrollAfterMissing=await page.evaluate(()=>window.scrollY);
-        const frameAfterMissing=await page.locator('#visualStageViewport').boundingBox();
+        const afterMissing=await visualFrame();
+        const {scroll:scrollAfterMissing,pager:pagerAfterMissing,viewport:frameAfterMissing}=await pagerGeometry();
         const addedDiagnostic=JSON.stringify({beforeMissing,afterMissing,pagerBeforeMissing,pagerAfterMissing,frameBeforeMissing,frameAfterMissing,scrollBeforeMissing,scrollAfterMissing});
         assert.ok(Math.abs(afterMissing.navGap-beforeMissing.navGap)<=1,'pager gap remains fixed for added slide: '+addedDiagnostic);
         assert.ok(Math.abs((pagerAfterMissing.y+scrollAfterMissing)-(pagerBeforeMissing.y+scrollBeforeMissing))<=1,'pager document position stays fixed for added slide: '+addedDiagnostic);

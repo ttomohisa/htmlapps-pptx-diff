@@ -34,6 +34,9 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
@@ -77,29 +80,8 @@
     }
     .brand-mark img { width: 100%; height: 100%; display: block; }
     .brand-copy { min-width: 0; }
-    .brand-name { display: flex; align-items: center;
-      margin: 0;
-      font-size: 17px;
-      line-height: 1.2;
-      letter-spacing: .01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #brandName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .version-badge { flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      font-size: 11px;
-      font-weight: 650;
-      vertical-align: 2px;
-    }
+    .brand-name { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: .01em; }
+    #brandName { display: block; overflow-wrap: anywhere; }
     .brand-meta {
       margin: 2px 0 0;
       color: var(--muted);
@@ -161,6 +143,7 @@
     .header-icon-button:active { transform: none; opacity: .65; }
     .header-icon-button svg { width: 20px; height: 20px; }
     .main {
+      flex: 1 0 auto;
       width: min(1180px, 100%);
       margin: 0 auto;
       padding: 17px clamp(14px, 2.8vw, 30px) 54px;
@@ -196,14 +179,12 @@
       margin: 0 0 28px;
       padding: 20px;
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: var(--radius);
       background: var(--surface);
       box-shadow: var(--shadow-sm);
     }
-    .workspace-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 15px; }
     .workspace h2, .section-title { margin: 0; letter-spacing: -.02em; }
     .workspace h2 { font-size: 19px; }
-    .workspace-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
     .stats { display: flex; flex-wrap: wrap; gap: 7px; }
     .stat { min-width: 70px; padding: 7px 10px; border-radius: 10px; background: var(--surface-muted); text-align: center; }
     .stat-value { display: block; font-size: 15px; font-weight: 780; line-height: 1.2; }
@@ -245,10 +226,6 @@
     .card p { margin: 0; color: var(--muted); font-size: 12px; }
     details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
     summary { cursor: pointer; padding: 14px 16px; font-weight: 720; }
-    .build-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px 16px; }
-    .build-item { padding: 11px; border-radius: 10px; background: var(--surface-muted); }
-    .build-item span { display: block; color: var(--muted); font-size: 10px; }
-    .build-item strong { display: block; overflow-wrap: anywhere; font-size: 12px; }
     footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 34px; color: var(--muted); font-size: 12px; }
     /* Reusable toast / Undo component. Canonical source: components/toast.html */
     .app-toast {
@@ -407,9 +384,8 @@
     @media (max-width: 820px) {
       .page-intro { align-items: stretch; flex-direction: column; gap: 10px; }
       .local-badge { align-self: flex-start; }
-      .workspace-head, .section-head { align-items: stretch; flex-direction: column; }
+      .section-head { align-items: stretch; flex-direction: column; }
       .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .build-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
       :root { --header-height: 58px; }
@@ -422,7 +398,7 @@
       .header-icon-button { padding-block: 6px; }
       .main { padding-top: 18px; }
       .page-intro { padding-bottom: 13px; }
-      .workspace { padding: 14px; border-radius: 14px; }
+      .workspace { padding: 14px; }
       .stats { width: 100%; }
       .stat { flex: 1 1 0; min-width: 0; }
       .card-grid { grid-template-columns: 1fr; }
@@ -457,12 +433,12 @@
     }
 
     /* PPTX Diff v1.0.0 application styles. */
-    .help-features { list-style:disc; }
+    .dialog-body .help-features { list-style:none; padding:0; }
     .help-features li { margin-bottom:10px; }
-    .help-features strong { display:block; font-weight:750; }
-    .help-features span { display:block; }
+    .help-features strong { display:block; color:var(--text); font-weight:650; }
+    .help-features span { display:block; margin-top:2px; }
     .file-pair { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:14px; align-items:stretch; max-width:960px; margin:0 auto; }
-    .file-panel { min-width:0; padding:12px 14px; }
+    .file-panel { min-width:0; padding:8px 12px; }
     .file-panel:has(.drop-zone.has-file) { background:var(--surface-muted); border-radius:8px; }
     .file-panel-head { display:flex; align-items:center; gap:8px; padding:0 0 10px; }
     .file-panel-title { margin:0; font-size:13px; font-weight:780; }
@@ -474,7 +450,13 @@
     .drop-zone.has-file.dragover { outline:2px dashed var(--accent); outline-offset:4px; background:var(--accent-soft); }
     .drop-zone-icon { width:32px; height:32px; margin:0 auto 8px; display:grid; place-items:center; color:var(--accent); }
     .drop-zone-icon svg { width:23px; height:23px; }
-    .drop-zone-title { margin:0 0 12px; font-size:14px; font-weight:780; }
+    .drop-zone-title { margin:0 0 12px; font-size:14px; font-weight:600; }
+    .drop-empty .button { min-height:44px; font-size:14px; border-radius:8px; }
+    .drop-empty .pick-icon { display:none; }
+    .workspace .button:disabled { cursor:default; color:var(--muted); border-color:transparent; background:var(--surface-muted); transform:none; }
+    .workspace .swap-button:disabled { background:transparent; opacity:.6; }
+    .workspace[aria-busy="true"] .button.primary { background:var(--accent); color:white; cursor:progress; }
+    .workspace .analysis-status:empty { margin:0; padding:0; }
     .file-info { width:100%; min-width:0; }
     .selected-file { display:grid; grid-template-columns:minmax(0,156px) minmax(0,1fr); align-items:center; gap:14px; }
     .file-details { min-width:0; }
@@ -489,10 +471,10 @@
     .file-replace-link:hover { color:var(--accent-hover); text-decoration-thickness:2px; }
     .file-replace-link:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
     .swap-column { display:grid; place-items:center; }
-    .swap-button { width:42px; height:42px; padding:0; border-radius:12px; }
+    .swap-button { width:44px; height:44px; padding:0; border-radius:8px; }
     .swap-button svg { width:19px; height:19px; }
     .analysis-action { display:flex; align-items:center; justify-content:center; gap:12px; padding:16px 0 0; }
-    .analysis-action .button.primary { min-width:min(100%,260px); display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .analysis-action .button.primary { min-width:min(100%,260px); min-height:46px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
     .analysis-status { margin:7px auto 0; max-width:960px; display:flex; align-items:center; justify-content:center; gap:8px; padding:4px 0; color:var(--muted); font-size:12px; text-align:center; }
     .analysis-status[data-tone="processing"]::before { content:""; width:14px; height:14px; flex:0 0 auto; border:2px solid color-mix(in srgb,var(--accent) 24%,transparent); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
     .analysis-status[data-tone="processing"], .analysis-status[data-tone="success"] { color:var(--accent); }
@@ -858,13 +840,23 @@
       .page-intro .local-badge { display:none; }
       .language-button, .header-icon-button { min-width:44px; min-height:44px; display:grid; place-items:center; padding:0; }
       .local-badge { margin-top:12px; }
-      .file-pair { grid-template-columns:1fr; gap:4px; }
-      .file-panel { padding:10px 12px; }
+      .file-pair { grid-template-columns:minmax(0,1fr); gap:4px; }
+      .file-panel { padding:4px 0; }
+      .file-panel:has(.drop-zone.has-file) { padding:10px 12px; }
+      .drop-zone:not(.has-file) { min-height:0; border:0; padding:0; background:transparent; }
+      .drop-zone-icon, .drop-zone-title { display:none; }
+      .drop-empty { width:100%; }
+      .drop-empty .button { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:48px; border-color:var(--line-strong); background:var(--surface); }
+      .drop-empty .pick-icon { display:block; width:18px; height:18px; color:var(--accent); }
+      .drop-empty .button:active, .drop-zone.dragover .button { border-color:var(--accent); background:var(--accent-soft); }
+      .file-replace-link { min-height:44px; }
+      .analysis-action .button.primary { width:100%; }
+      .main { padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
       .review-tools { padding:10px 10px 6px; }
       .result-head { gap:10px; }
       .result-overview { margin-top:18px; padding-top:14px; }
       .swap-column { min-height:44px; }
-      .swap-button { transform:rotate(90deg); width:44px; height:44px; }
+      .swap-button svg { transform:rotate(90deg); }
       .diff-filter, .changed-only-button, .visual-mode, .overlay-order-button, .visual-highlight-toggle { min-height:44px; padding-block:8px; }
       .visual-nav .icon-button { width:44px; height:44px; }
       .visual-marker-button { min-height:40px; padding:7px 10px; }
@@ -896,12 +888,9 @@
     }
     @media (max-width:420px) {
       .main { padding-left:12px; padding-right:12px; }
-      .workspace { padding:14px; }
       .file-panel-head { padding:0 0 8px; }
-      .drop-zone { min-height:150px; padding:15px; }
       .drop-zone.has-file { min-height:0; padding:4px 0; }
       .selected-file { grid-template-columns:minmax(0,112px) minmax(0,1fr); gap:10px; }
-      .file-replace-link { min-height:44px; }
       .match-summary { grid-template-columns:repeat(5,minmax(0,1fr)); }
       .match-summary-item { min-height:66px; padding:10px 2px; }
       .match-summary-value { font-size:20px; }
@@ -939,8 +928,33 @@
       .spinner, .analysis-status[data-tone="processing"]::before { animation-duration:.01ms !important; }
     }
     @media (max-width: 760px) { body > footer { display: none; } }
-  #helpDialog .help-build .build-grid { grid-template-columns:minmax(0,1fr); }
-  #helpDialog .help-build { margin-top:20px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--accent); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--accent); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--line); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#buildVersion { font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums; }
+    .about-row dd#builtAt { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--line); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text, .dialog-body .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    .footer-inner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding-top:12px; }
+    .footer-meta { display:flex;align-items:center;gap:8px; }
+    .footer-link { display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none; }
+    .footer-link:hover { text-decoration:underline; }
+    .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
+    .footer-link svg { width:15px;height:15px; }
+    .help-build details { overflow:visible; box-shadow:none; }
+    .help-build summary:focus-visible { outline-offset:-2px; }
+    .help-build .license-details .about-row { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+    .help-build .about-row dt { min-width:0; overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
@@ -951,8 +965,8 @@
           <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
         </div>
         <div class="brand-copy">
-          <p class="brand-name"><span id="brandName">PPTX Diff</span><span class="version-badge" id="versionBadge">v1.0.5</span></p>
-          <p class="brand-meta" data-i18n="brandMeta">PowerPoint比較 · スライドの差分</p>
+          <h1 class="brand-name"><span id="brandName">PPTX Diff</span></h1>
+          <p class="brand-meta" data-i18n="brandMeta">PowerPointのスライド比較</p>
         </div>
       </div>
       <div class="header-actions">
@@ -966,7 +980,7 @@
 
   <main class="main">
     <section class="page-intro" aria-label="PPTX Diff">
-      <p data-i18n="lead">2つのPowerPointを比べて、スライドごとの変更点を確認できます。</p>
+      <p data-i18n="lead">2つのPPTXをスライドごとに比較します。</p>
       <div class="local-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
         <span data-i18n="localBadge">実行時通信なし</span>
@@ -975,22 +989,19 @@
 
     <!-- APP:BEGIN -->
     <section class="shell workspace" id="workspace" aria-labelledby="workspaceTitle">
-      <div class="workspace-head">
-        <div>
-          <h2 id="workspaceTitle" data-i18n="workspaceTitle">比較する2つのファイル</h2>
-          <p data-i18n="workspaceBody">変更前と変更後のPowerPointファイルを選んでください。</p>
-        </div>
-      </div>
-
+      <h2 class="sr-only" id="workspaceTitle" data-i18n="workspaceTitle">比較するファイル</h2>
       <div class="file-pair" id="filePair">
         <article class="file-panel">
-          <div class="file-panel-head"><h3 class="file-panel-title" data-i18n="original">元のファイル</h3></div>
+          <div class="file-panel-head"><h3 class="file-panel-title" id="originalLabel" data-i18n="original">元のファイル</h3></div>
           <div class="drop-zone" id="originalDrop" data-slot="original">
-            <input class="sr-only" id="originalInput" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+            <input hidden id="originalInput" aria-labelledby="originalLabel" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
             <div class="drop-empty" id="originalEmpty">
               <div class="drop-zone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V19h16v-3.5"/><path d="M12 4v10"/><path d="m8.5 10.5 3.5 3.5 3.5-3.5"/></svg></div>
               <p class="drop-zone-title" data-i18n="dropTitle">PPTXをここにドロップ</p>
-              <button class="button" type="button" data-pick="original" data-i18n="chooseFile">ファイルを選択</button>
+              <button class="button" type="button" data-pick="original" id="originalPick" aria-labelledby="originalLabel originalPick">
+                <svg class="pick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6M9 14h6m-3-3v6"/></svg>
+                <span data-i18n="chooseFile">ファイルを選択</span>
+              </button>
             </div>
             <div class="file-info" id="originalInfo" hidden>
               <div class="selected-file">
@@ -1000,7 +1011,7 @@
                 <div class="file-details">
                   <p class="file-name" id="originalName"></p>
                   <p class="file-meta" id="originalMeta"></p>
-                  <div class="file-actions"><button class="file-replace-link" type="button" data-pick="original" data-i18n="replaceFile">ファイルを変更</button></div>
+                  <div class="file-actions"><button class="file-replace-link" type="button" data-pick="original" id="originalReplace" aria-labelledby="originalLabel originalReplace" data-i18n="replaceFile">ファイルを変更</button></div>
                 </div>
               </div>
             </div>
@@ -1014,13 +1025,16 @@
         </div>
 
         <article class="file-panel">
-          <div class="file-panel-head"><h3 class="file-panel-title" data-i18n="revised">変更後のファイル</h3></div>
+          <div class="file-panel-head"><h3 class="file-panel-title" id="revisedLabel" data-i18n="revised">変更後のファイル</h3></div>
           <div class="drop-zone" id="revisedDrop" data-slot="revised">
-            <input class="sr-only" id="revisedInput" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+            <input hidden id="revisedInput" aria-labelledby="revisedLabel" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
             <div class="drop-empty" id="revisedEmpty">
               <div class="drop-zone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5V19h16v-3.5"/><path d="M12 4v10"/><path d="m8.5 10.5 3.5 3.5 3.5-3.5"/></svg></div>
               <p class="drop-zone-title" data-i18n="dropTitle">PPTXをここにドロップ</p>
-              <button class="button" type="button" data-pick="revised" data-i18n="chooseFile">ファイルを選択</button>
+              <button class="button" type="button" data-pick="revised" id="revisedPick" aria-labelledby="revisedLabel revisedPick">
+                <svg class="pick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6M9 14h6m-3-3v6"/></svg>
+                <span data-i18n="chooseFile">ファイルを選択</span>
+              </button>
             </div>
             <div class="file-info" id="revisedInfo" hidden>
               <div class="selected-file">
@@ -1030,7 +1044,7 @@
                 <div class="file-details">
                   <p class="file-name" id="revisedName"></p>
                   <p class="file-meta" id="revisedMeta"></p>
-                  <div class="file-actions"><button class="file-replace-link" type="button" data-pick="revised" data-i18n="replaceFile">ファイルを変更</button></div>
+                  <div class="file-actions"><button class="file-replace-link" type="button" data-pick="revised" id="revisedReplace" aria-labelledby="revisedLabel revisedReplace" data-i18n="replaceFile">ファイルを変更</button></div>
                 </div>
               </div>
             </div>
@@ -1041,12 +1055,12 @@
       <div class="analysis-action">
         <button class="button primary" id="analyzeButton" type="button" disabled><span class="spinner" id="analyzeSpinner" hidden aria-hidden="true"></span><span id="analyzeButtonLabel" data-i18n="analyze">スライドを比較</span></button>
       </div>
-      <div class="analysis-status" id="analysisStatus" data-tone="ready" role="status" aria-live="polite" data-i18n="statusChoose">比較する2つのPPTXを選択してください。</div>
+      <div class="analysis-status" id="analysisStatus" data-tone="ready" role="status" aria-live="polite"></div>
     </section>
 
     <section class="shell result-shell" id="resultSection" hidden aria-labelledby="resultTitle">
       <div class="result-head">
-        <div><h2 id="resultTitle" data-i18n="inspectionTitle" tabindex="-1">比較結果</h2><p data-i18n="inspectionLead">対応するスライドを見つけ、内容差分と見た目の違いを同時に確認できます。</p><p class="result-file-pair" id="resultFilePair"></p></div>
+        <div><h2 id="resultTitle" data-i18n="inspectionTitle" tabindex="-1">比較結果</h2><p class="result-file-pair" id="resultFilePair"></p></div>
         <div class="result-actions">
           <button class="button" id="saveReportButton" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
@@ -1175,12 +1189,12 @@
     </section>
     <!-- APP:END -->
 
- 
+
 
 
   </main>
 
-  <footer><span id="footerName">PPTX Diff</span> · MIT License · <span data-i18n="footer">PPTXの比較はブラウザー内で完結</span></footer>
+  <footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-pptx-diff" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
   <div class="app-toast" id="appToast" role="status" aria-live="polite" aria-atomic="true" data-tone="default">
     <span class="app-toast-message" id="appToastMessage"></span>
     <button class="app-toast-action" id="appToastAction" type="button" hidden></button>
@@ -1212,43 +1226,276 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg>
       </button>
     </div>
-    <div class="dialog-body">
+    <div class="dialog-body" id="helpBody">
       <!-- APP:HELP:BEGIN -->
-
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
-        <li data-i18n="helpStep1">「元のファイル」と「変更後のファイル」に、それぞれ .pptx を選択します。</li>
-        <li data-i18n="helpStep2">「スライドを比較」を押すと、2つの資料をブラウザ内で解析します。</li>
-        <li data-i18n="helpReplacement">ファイルを選び直す・入れ替える・再比較する・配置許容値を変更すると、保存中のレポートは中止されます。新しい比較結果から再度保存してください。</li>
-        <li data-i18n="helpNavigation">見た目で比較の先頭・末尾ボタンで、現在の絞り込み結果の最初・最後へ移動できます。前・次ボタンでは1件ずつ移動します。</li>
-        <li data-i18n="helpStep3">変更内容を開き、「見た目で確認」を押すと対応するスライドに移動します。</li>
-        <li data-i18n="helpStep4">タイトル・本文の検索や差分の絞り込みができます。「見た目で比較」では表示モードと倍率を変更できます。</li>
+        <li data-i18n="helpStep1">元のファイルと変更後のファイルを選び、「スライドを比較」を押します。</li>
+        <li data-i18n="helpStep2">一覧で「変更内容を見る」を開くと、文章や数値、画像、配置、書式、発表者ノートなどの違いがわかります。</li>
+        <li data-i18n="helpStep3">「見た目で確認」を押すと、そのスライドが開きます。</li>
       </ol>
-      <h3 data-i18n="scopeTitle">できること</h3>
+      <h3 data-i18n="scopeTitle">比較結果の見方</h3>
       <ul class="help-features">
-        <li><strong data-i18n="scope1Title">内容の変更</strong><span data-i18n="scope1Body">文章・数値・オブジェクト・画像・発表者ノートの変更をスライドごとに確認できます。</span></li>
-        <li><strong data-i18n="scope2Title">見た目で比較</strong><span data-i18n="scope2Body">配置・書式の差分を確認し、横並び・重ね合わせ・分割・点滅でスライドを見比べられます。</span></li>
-        <li><strong data-i18n="scope3Title">比較結果を保存</strong><span data-i18n="scope3Body">比較結果を高精細プレビュー付きの自己展開HTMLとして保存できます。レポートも実行時通信なしで開けます。</span></li>
+        <li><strong data-i18n="scope1Title">変更箇所を探す</strong><span data-i18n="scope1Body">タイトルや本文で検索したり、変更の種類で絞り込んだりできます。プレビュー下の矢印で、絞り込んだスライドを移動できます。</span></li>
+        <li><strong data-i18n="scope2Title">見た目で比較</strong><span data-i18n="scope2Body">文字や画像の位置を見比べるには、表示を「重ね合わせ」や「分割」に切り替えます。</span></li>
+        <li><strong data-i18n="scope3Title">レポートを保存</strong><span data-i18n="scope3Body">HTMLレポートには絞り込みで非表示になったスライドも入ります。保存したレポートはオフラインで開けます。</span></li>
+      </ul>
+      <h3 data-i18n="helpNotesTitle">注意事項</h3>
+      <ul>
+        <li data-i18n="helpNoteFormat">対応形式は .pptx です。パスワード付きの資料、ZIP64、一部の圧縮形式には対応していません。</li>
+        <li data-i18n="helpNoteMatch">似たスライドが多いと、別のスライドが対応することがあります。「要確認」の組み合わせは元の資料と照らし合わせてください。</li>
+        <li data-i18n="helpNoteVersion">フォント、スライドマスター、グラフ、SmartArtなどはPowerPointと表示が異なる場合があります。</li>
+        <li data-i18n="helpReplacement">レポートの作成中にファイルを変更・入れ替えたり、再比較したり、位置やサイズの判定を変えたりすると、保存は中止されます。</li>
       </ul>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
-      <p data-i18n="helpPrivacyBody">読み込んだPowerPointファイルはブラウザ内で処理し、外部サーバーへ送信しません。</p>
-      <h3 data-i18n="helpNotesTitle">表示について</h3>
-      <ul>
-        <li data-i18n="helpNoteVersion">このバージョンは高精細な見た目比較に対応します。文字色の継承もPowerPointの優先順位に合わせて補正しますが、完全互換ではなく、マスター・一部の高度なグラフ・SmartArt等は表示差が出る場合があります。</li>
-        <li data-i18n="helpNoteMatch">内容が大きく書き換えられたスライドや似たスライドが複数ある場合は、対応付けを「要確認」と表示することがあります。</li>
-        <li data-i18n="helpNoteFormat">対応形式は .pptx です。パスワード保護ファイル、ZIP64、特殊な圧縮方式には対応していません。</li>
-        <li data-i18n="helpNoteBrowser">圧縮されたPPTXの展開にはブラウザのDecompressionStream機能を使用します。非対応ブラウザでは解析できません。</li>
-      </ul>
-      <p class="dialog-note" data-i18n="helpOffline">処理中もファイルは端末外へ送信されません。</p>
+      <p data-i18n="helpPrivacyBody">ファイルは端末内で処理し、外部へ送信しません。レポートを共有する前に、資料の文字や画像、発表者ノートに公開できない情報がないか確認してください。</p>
       <!-- APP:HELP:END -->
-      <section class="help-build"><details>
-        <summary data-i18n="buildInfo">Build information</summary>
-        <div class="build-grid">
-          <div class="build-item"><span data-i18n="appVersion">App version</span><strong id="buildVersion">—</strong></div>
-          <div class="build-item"><span data-i18n="builtAt">Built at</span><strong id="builtAt">—</strong></div>
-          <div class="build-item"><span data-i18n="dependencies">Embedded dependencies</span><strong id="dependencyCount">0</strong></div>
-        </div>
-      </details></section>
+      <section class="help-build">
+        <details class="build-details">
+          <summary>
+            <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="buildInfo">アプリ情報</span>
+            <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <dl class="about-list">
+            <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+            <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
+          </dl>
+          <details class="license-details">
+            <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+            <pre class="license-text" id="appLicenseText">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+          </details>
+          <details class="license-details">
+            <summary data-i18n="thirdPartyTitle">使用ライブラリ・ライセンス</summary>
+            <dl class="about-list">
+              <div class="about-row"><dt>@aiden0z/pptx-renderer</dt><dd><span id="rendererVersion">—</span> · Apache License 2.0</dd></div>
+            </dl>
+            <p class="license-text" data-i18n="rendererPurpose">スライドのプレビューに使用しています。表示時に文字色の優先順位を補正しています。</p>
+            <pre class="license-text" id="rendererLicenseText">Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.</pre>
+          </details>
+        </details>
+      </section>
     </div>
   </dialog>
 
@@ -1362,42 +1609,72 @@
 
       const translations = {
         ja: {
-          helpReplacement:'ファイルを選び直す・入れ替える・再比較する・配置許容値を変更すると、保存中のレポートは中止されます。新しい比較結果から再度保存してください。',
-          switchLanguage:'英語に切り替え', brandMeta:'PowerPoint比較 · スライドの差分', helpTitle:'使い方と注意事項', close:'閉じる',
-          introTitle:'PowerPointの変更を、見た目まで比較', lead:'2つのPowerPointを比べて、スライドごとの変更点を確認できます。', localBadge:'完全ローカル処理',
-          workspaceTitle:'比較する2つのファイル', workspaceBody:'変更前と変更後のPowerPointファイルを選んでください。',
+          switchLanguage:'英語に切り替え', brandMeta:'PowerPointのスライド比較', helpTitle:'使い方と注意事項', close:'閉じる',
+          lead:'2つのPPTXをスライドごとに比較します。', localBadge:'完全ローカル処理',
+          workspaceTitle:'比較するファイル',
           original:'元のファイル', revised:'変更後のファイル', dropTitle:'PPTXをここにドロップ', chooseFile:'ファイルを選択', replaceFile:'ファイルを変更', swapFiles:'ファイルを入れ替え', analyze:'スライドを比較', analyzing:'比較しています…',
-          statusChoose:'比較する2つのPPTXを選択してください。', statusOne:'もう一方のPPTXを選択してください。', statusReady:'2つのファイルを比較できます。', statusProcessing:'PPTXを解析しています', statusMatching:'対応するスライドを探しています', statusSemantic:'変更内容を確認しています', statusDone:'比較が完了しました。文章・数値・オブジェクト・画像・配置・書式・発表者ノートの変更を確認できます。',
-          inspectionTitle:'比較結果', inspectionLead:'対応するスライドを見つけ、内容差分と見た目の違いを同時に確認できます。', resultPair:'{original} → {revised}', slides:'スライド', textElements:'テキスト', objects:'オブジェクト', noTitle:'（タイトルなし）', structureDetails:'解析したスライド構造を見る',
+          statusOne:'もう一方のファイルを選んでください。', statusReady:'比較できます。', statusProcessing:'PPTXを解析しています', statusMatching:'対応するスライドを探しています', statusSemantic:'変更内容を確認しています', statusDone:'比較が完了しました。',
+          inspectionTitle:'比較結果', resultPair:'{original} → {revised}', slides:'スライド', textElements:'テキスト', objects:'オブジェクト', noTitle:'（タイトルなし）', structureDetails:'解析したスライド構造を見る',
           summaryUnchanged:'変更なし', summaryChanged:'変更あり', summaryAdded:'追加', summaryRemoved:'削除', summaryMoved:'移動', slideSummaryLabel:'スライドの集計', changeBreakdownTitle:'変更内訳', breakdownHint:'変更要素の件数です。同じ変更が複数の項目に含まれる場合があります。', changeUnit:'件', slideUnit:'枚', semanticText:'文章変更', semanticNumber:'数値変更', semanticObject:'オブジェクト', semanticImage:'画像', semanticLayout:'配置', semanticFormatting:'書式', semanticTextNote:'変更されたテキスト要素', semanticNumberNote:'変更された数値', semanticObjectNote:'追加・削除・要確認', semanticImageNote:'追加・削除・差し替え', semanticLayoutNote:'位置・サイズ・回転', semanticFormattingNote:'文字・図形の基本書式', semanticNotes:'発表者ノート', semanticNotesNote:'ノート本文の追加・削除・変更', filterLabel:'表示（スライド枚数）', searchLabel:'スライドを検索', searchPlaceholder:'タイトル・本文で検索', searchResult:'{count}枚のスライド', searchEmpty:'見つかりませんでした。検索語や表示条件を変えてください。', filterAll:'すべて', filterText:'文章変更', filterNumber:'数値変更', filterObject:'オブジェクト', filterImage:'画像', filterLayout:'配置', filterFormatting:'書式', filterNotes:'発表者ノート', changedOnly:'変更されたスライドのみ', filterEmpty:'この条件に該当する変更はありません。', showSemantic:'変更内容を見る', textChanged:'変更', textAdded:'追加', textRemoved:'削除', numberChanged:'数値変更', notesChanged:'変更', notesAdded:'追加', notesRemoved:'削除', notesTitle:'発表者ノート', beforeLabel:'元', afterLabel:'変更後', emptyText:'（なし）', objectTitle:'テキスト {index}', objectAdded:'追加', objectRemoved:'削除', objectReview:'要確認', imageReplaced:'差し替え', imageLayout:'配置変更', objectAddedNote:'変更後の資料に追加されたオブジェクトです。', objectRemovedNote:'元の資料から削除されたオブジェクトです。', imageReplacedNote:'画像データが変更されています。', imageLayoutNote:'画像データ自体は同じですが、位置またはサイズが変更されています。', unsupportedChangeNote:'このオブジェクトに変更がありますが、詳細な比較にはまだ対応していません。', resourceOriginal:'元', resourceRevised:'変更後', resourceSame:'同じ画像データ', typeShape:'図形', typeImage:'画像', typeConnector:'コネクタ', typeGroup:'グループ', typeTable:'表', typeChart:'グラフ', typeGraphicFrame:'グラフィック', typeUnknown:'オブジェクト', layoutChanged:'配置変更', formattingChanged:'書式変更', positionX:'横位置', positionY:'縦位置', sizeWidth:'幅', sizeHeight:'高さ', rotation:'回転', fontFamily:'フォント', fontSize:'文字サイズ', fontBold:'太字', fontItalic:'斜体', textColor:'文字色', fillColor:'塗り', lineColor:'線色', lineWidth:'線の太さ', notSpecified:'未指定', mixedValue:'複数の書式', enabledValue:'あり', disabledValue:'なし', noneValue:'なし', gradientValue:'グラデーション', patternValue:'パターン', compareSettings:'比較設定', layoutToleranceLabel:'微小な位置・サイズ差', layoutToleranceAuto:'自動（約1pt以下を無視）', layoutToleranceStrict:'厳密に比較', layoutTolerance1px:'1px相当以下を無視', layoutTolerance2px:'2px相当以下を無視',
           statusUnchanged:'変更なし', statusChanged:'変更あり', statusAdded:'追加', statusRemoved:'削除', statusMoved:'移動', statusMovedChanged:'移動 + 変更', statusReview:'要確認',
           confidenceHigh:'確度 高', confidenceMedium:'確度 中', confidenceLow:'要確認',
           reasonContent:'内容が一致', reasonIdentity:'スライドの識別情報から対応', reasonSimilarity:'内容の類似度 {score}%', reasonAdded:'変更後にのみ存在', reasonRemoved:'元のファイルにのみ存在',
-          reviewBanner:'対応付けまたは詳細比較を確認した方がよいスライドが {count} 件あります。', reasonUnsupported:'詳細比較できない変更を検出', visualCompareTitle:'見た目で比較', visualNavigation:'スライド移動', visualCompareLead:'選択した対応スライドを、横並び・重ね合わせ・分割・点滅で見比べます。', visualFirst:'表示中の最初の比較結果', visualPrev:'前のスライド', visualNext:'次のスライド', visualLast:'表示中の最後の比較結果', overlayTopLabel:'上に表示', visualDiffTitle:'このスライドの差分', visualNoChanges:'このスライドにSemantic Diffはありません。', visualAddedSlide:'変更後に追加されたスライドです。', visualRemovedSlide:'元のファイルから削除されたスライドです。', missingOriginal:'元のファイルにはこのスライドがありません。', missingRevised:'変更後のファイルにはこのスライドがありません。', rendererPrimary:'高精細プレビュー', rendererFallback:'簡易プレビュー', visualSelectionEmpty:'下の一覧からスライドを選択してください。', visualSelectionHint:'一覧から別のスライドを選ぶとプレビューが切り替わります。', reviewViewsLabel:'表示を切り替え', reviewListTab:'スライド一覧', reviewPreviewTab:'プレビュー', visualChangesLabel:'変更箇所の移動', visualChangePrev:'前の変更箇所', visualChangeNext:'次の変更箇所', visualOpacityLabel:'上のスライドの濃さ', visualZoomLabel:'拡大・縮小', visualZoomOut:'縮小', visualZoomIn:'拡大', visualZoomReset:'100%に戻す', visualModeLabel:'表示モード', visualModeSide:'横並び', visualModeOverlay:'重ね合わせ', visualModeSplit:'分割', visualModeBlink:'点滅', splitPosition:'分割位置', visualCompareNote:'Semantic Diffで見つかった要素を強調表示します。', showVisualHighlights:'差分を表示', hideVisualHighlights:'差分を隠す', visualMarkerJoin:'・', visualMarkerCaption:'差分', visualMarkerFocus:'該当箇所を強調', inspectInPreview:'見た目で確認', inspectNoPosition:'この変更にはスライド上の位置情報がありません。', previewUnavailable:'表示できるスライドがありません。', previewModeOverlayNote:'元のスライドを下、変更後のスライドを上に重ねて表示します。', previewModeBlinkNote:'上のスライドが一定間隔で表示・非表示になります。', previewModeSplitNote:'スライド上のハンドルをドラッグして左右の境界位置を調整できます。', previewModeSideNote:'元と変更後を横に並べて表示します。', slideLabelWithTitle:'{index}. {title}', noPreviewTitle:'無題スライド', scopeTitle:'できること', scopeLead:'内容の変更と見た目の違いを確認し、必要なら比較結果を保存できます。', scope1Title:'内容の変更', scope1Body:'文章・数値・オブジェクト・画像・発表者ノートの変更をスライドごとに確認できます。', scope2Title:'見た目で比較', scope2Body:'配置・書式の差分を確認し、横並び・重ね合わせ・分割・点滅でスライドを見比べられます。', scope3Title:'比較結果を保存', scope3Body:'比較結果を高精細プレビュー付きの自己展開HTMLとして保存できます。レポートも実行時通信なしで開けます。',
-          buildInfo:'ビルド情報', appVersion:'アプリバージョン', builtAt:'生成日時', dependencies:'内包依存数', footer:'PPTXの比較はブラウザー内で完結',
-          helpNavigation:'見た目で比較の先頭・末尾ボタンで、現在の絞り込み結果の最初・最後へ移動できます。前・次ボタンでは1件ずつ移動します。',  helpBasicsTitle:'基本操作', helpStep1:'「元のファイル」と「変更後のファイル」に、それぞれ .pptx を選択します。', helpStep2:'「スライドを比較」を押すと、2つの資料をブラウザ内で解析します。', helpStep3:'変更内容を開き、「見た目で確認」を押すと対応するスライドに移動します。', helpStep4:'タイトル・本文の検索や差分の絞り込みができます。「見た目で比較」では表示モードと倍率を変更できます。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'読み込んだPowerPointファイルはブラウザ内で処理し、外部サーバーへ送信しません。', helpNotesTitle:'表示について', helpNoteVersion:'高精細プレビューは文字色やグラフ表示にも対応しますが、PowerPoint完全互換ではありません。マスター・一部の高度なグラフ・SmartArt等は表示差が出る場合があります。', helpNoteMatch:'内容が大きく書き換えられたスライドや似たスライドが複数ある場合は、対応付けを「要確認」と表示することがあります。', helpNoteFormat:'対応形式は .pptx です。パスワード保護ファイル、ZIP64、特殊な圧縮方式には対応していません。', helpNoteBrowser:'圧縮されたPPTXの展開にはブラウザのDecompressionStream機能を使用します。非対応ブラウザでは解析できません。', helpOffline:'処理中もファイルは端末外へ送信されません。',
+          reviewBanner:'対応付けまたは詳細比較を確認した方がよいスライドが {count} 件あります。', reasonUnsupported:'詳細比較できない変更を検出', visualCompareTitle:'見た目で比較', visualNavigation:'スライド移動', visualCompareLead:'選択した対応スライドを、横並び・重ね合わせ・分割・点滅で見比べます。', visualFirst:'表示中の最初の比較結果', visualPrev:'前のスライド', visualNext:'次のスライド', visualLast:'表示中の最後の比較結果', overlayTopLabel:'上に表示', visualDiffTitle:'このスライドの差分', visualNoChanges:'このスライドにSemantic Diffはありません。', visualAddedSlide:'変更後に追加されたスライドです。', visualRemovedSlide:'元のファイルから削除されたスライドです。', missingOriginal:'元のファイルにはこのスライドがありません。', missingRevised:'変更後のファイルにはこのスライドがありません。', rendererPrimary:'高精細プレビュー', rendererFallback:'簡易プレビュー', visualSelectionEmpty:'下の一覧からスライドを選択してください。', visualSelectionHint:'一覧から別のスライドを選ぶとプレビューが切り替わります。', reviewViewsLabel:'表示を切り替え', reviewListTab:'スライド一覧', reviewPreviewTab:'プレビュー', visualChangesLabel:'変更箇所の移動', visualChangePrev:'前の変更箇所', visualChangeNext:'次の変更箇所', visualOpacityLabel:'上のスライドの濃さ', visualZoomLabel:'拡大・縮小', visualZoomOut:'縮小', visualZoomIn:'拡大', visualZoomReset:'100%に戻す', visualModeLabel:'表示モード', visualModeSide:'横並び', visualModeOverlay:'重ね合わせ', visualModeSplit:'分割', visualModeBlink:'点滅', splitPosition:'分割位置', visualCompareNote:'Semantic Diffで見つかった要素を強調表示します。', showVisualHighlights:'差分を表示', hideVisualHighlights:'差分を隠す', visualMarkerJoin:'・', visualMarkerCaption:'差分', visualMarkerFocus:'該当箇所を強調', inspectInPreview:'見た目で確認', inspectNoPosition:'この変更にはスライド上の位置情報がありません。', previewUnavailable:'表示できるスライドがありません。', previewModeOverlayNote:'元のスライドを下、変更後のスライドを上に重ねて表示します。', previewModeBlinkNote:'上のスライドが一定間隔で表示・非表示になります。', previewModeSplitNote:'スライド上のハンドルをドラッグして左右の境界位置を調整できます。', previewModeSideNote:'元と変更後を横に並べて表示します。', slideLabelWithTitle:'{index}. {title}', noPreviewTitle:'無題スライド', scopeTitle:'比較結果の見方', scope1Title:'変更箇所を探す', scope1Body:'タイトルや本文で検索したり、変更の種類で絞り込んだりできます。プレビュー下の矢印で、絞り込んだスライドを移動できます。', scope2Title:'見た目で比較', scope2Body:'文字や画像の位置を見比べるには、表示を「重ね合わせ」や「分割」に切り替えます。', scope3Title:'レポートを保存', scope3Body:'HTMLレポートには絞り込みで非表示になったスライドも入ります。保存したレポートはオフラインで開けます。',
+          helpBasicsTitle:'基本操作',
+          helpStep1:'元のファイルと変更後のファイルを選び、「スライドを比較」を押します。',
+          helpStep2:'一覧で「変更内容を見る」を開くと、文章や数値、画像、配置、書式、発表者ノートなどの違いがわかります。',
+          helpStep3:'「見た目で確認」を押すと、そのスライドが開きます。',
+          helpNotesTitle:'注意事項',
+          helpNoteFormat:'対応形式は .pptx です。パスワード付きの資料、ZIP64、一部の圧縮形式には対応していません。',
+          helpNoteMatch:'似たスライドが多いと、別のスライドが対応することがあります。「要確認」の組み合わせは元の資料と照らし合わせてください。',
+          helpNoteVersion:'フォント、スライドマスター、グラフ、SmartArtなどはPowerPointと表示が異なる場合があります。',
+          helpReplacement:'レポートの作成中にファイルを変更・入れ替えたり、再比較したり、位置やサイズの判定を変えたりすると、保存は中止されます。',
+          helpPrivacyTitle:'プライバシー',
+          helpPrivacyBody:'ファイルは端末内で処理し、外部へ送信しません。レポートを共有する前に、資料の文字や画像、発表者ノートに公開できない情報がないか確認してください。',
+          rendererPurpose:'スライドのプレビューに使用しています。表示時に文字色の優先順位を補正しています。',
+          buildInfo:'アプリ情報',
+          appVersion:'バージョン',
+          appLicense:'ライセンス',
+          builtAt:'生成日時',
+          licenseTextTitle:'ライセンス全文',
+          thirdPartyTitle:'使用ライブラリ・ライセンス',
           slideBackground:'スライドの背景', slideDimensions:'スライドサイズ', pptxTooLarge:'このPPTXは読み込み上限を超えています（ファイル100 MiB、展開後の1項目64 MiB、合計256 MiB、ZIP項目10,000件まで）。',
           thumbnailLabel:'1枚目のスライド', thumbnailLoading:'1枚目を読み込み中…', thumbnailUnavailable:'プレビューを表示できません',
-          invalidType:'PPTXファイルを選択してください。', invalidZip:'PowerPointファイルを読み込めませんでした。ファイルが破損しているか、対応していない形式の可能性があります。', encryptedZip:'パスワードで保護されたPowerPointには対応していません。', zip64Unsupported:'このPowerPointは現在対応していない大容量ZIP形式です。', compressionUnsupported:'このPPTXで使われている圧縮方式には対応していません。', browserUnsupported:'このブラウザでは圧縮されたPPTXを展開できません。ChromeまたはEdgeの最新版でお試しください。', pptxStructureMissing:'PowerPointのスライド構造を確認できませんでした。', malformedXml:'PowerPoint内部のXMLを読み取れませんでした。', analysisFailed:'比較できませんでした。', swapped:'ファイルを入れ替えました。', saveReport:'比較結果をHTMLで保存', reportConfirm:'保存するHTMLには比較した資料の文字・画像・発表者ノートなどが含まれます。共有する場合は内容を確認してください。', reportConfirmTitle:'HTMLレポートを保存', reportFilename:'ファイル名', reportConfirmCancel:'キャンセル', reportConfirmOk:'保存する', reportPreparing:'高精細プレビューを準備して圧縮しています…', reportSaved:'比較結果をHTMLで保存しました。', reportFailed:'HTMLレポートを作成できませんでした。', reportTitle:'PPTX Diff 比較レポート', reportGenerated:'生成日時', reportFiles:'比較ファイル', reportHighFidelityPreview:'高精細プレビュー', reportPreviewFallback:'プレビューを生成できませんでした。', reportPrivacy:'このHTMLには比較した資料の文字・画像・発表者ノートが含まれる場合があります。共有前に内容を確認してください。'
+          invalidType:'PPTXファイルを選択してください。', invalidZip:'PowerPointファイルを読み込めませんでした。ファイルが破損しているか、対応していない形式の可能性があります。', encryptedZip:'パスワードで保護されたPowerPointには対応していません。', zip64Unsupported:'このPowerPointは現在対応していない大容量ZIP形式です。', compressionUnsupported:'このPPTXで使われている圧縮方式には対応していません。', browserUnsupported:'このブラウザでは圧縮されたPPTXを展開できません。ChromeまたはEdgeの最新版でお試しください。', pptxStructureMissing:'PowerPointのスライド構造を確認できませんでした。', malformedXml:'PowerPoint内部のXMLを読み取れませんでした。', analysisFailed:'比較できませんでした。', swapped:'ファイルを入れ替えました。', saveReport:'比較結果をHTMLで保存', reportConfirm:'絞り込みに関係なく全スライドを保存します。資料の文字や画像、発表者ノートが含まれるので、共有前に内容を確認してください。', reportConfirmTitle:'HTMLレポートを保存', reportFilename:'ファイル名', reportConfirmCancel:'キャンセル', reportConfirmOk:'保存する', reportPreparing:'高精細プレビューを準備して圧縮しています…', reportSaved:'比較結果をHTMLで保存しました。', reportFailed:'HTMLレポートを作成できませんでした。', reportTitle:'PPTX Diff 比較レポート', reportGenerated:'生成日時', reportFiles:'比較ファイル', reportHighFidelityPreview:'高精細プレビュー', reportPreviewFallback:'プレビューを生成できませんでした。', reportPrivacy:'このHTMLには比較した資料の文字・画像・発表者ノートが含まれる場合があります。共有前に内容を確認してください。'
         },
         en: {
-          helpReplacement:'Replacing or swapping files, comparing again, or changing geometry tolerance cancels a pending report. Save again from the new comparison.',
-          switchLanguage:'Switch to Japanese', brandMeta:'PowerPoint comparison · Slide differences', helpTitle:'How to use & notes', close:'Close',
-          introTitle:'Compare PowerPoint revisions down to layout and formatting', lead:'Compare two PowerPoint files and see what changed on each slide.', localBadge:'Fully local processing',
-          workspaceTitle:'Choose two files', workspaceBody:'Choose the original and revised PowerPoint files.',
+          switchLanguage:'Switch to Japanese', brandMeta:'PowerPoint slide comparison', helpTitle:'How to use & notes', close:'Close',
+          lead:'Compare two PPTX files slide by slide.', localBadge:'Fully local processing',
+          workspaceTitle:'Files to compare',
           original:'Original', revised:'Revised', dropTitle:'Drop a PPTX here', chooseFile:'Choose file', replaceFile:'Replace file', swapFiles:'Swap files', analyze:'Compare slides', analyzing:'Comparing…',
-          statusChoose:'Choose two PPTX files to compare.', statusOne:'Choose the other PPTX file.', statusReady:'Both files are ready to compare.', statusProcessing:'Analyzing PPTX files', statusMatching:'Matching corresponding slides', statusSemantic:'Reviewing semantic changes', statusDone:'Comparison complete. Review text, number, object, image, layout, formatting, and speaker-note changes below.',
-          inspectionTitle:'Comparison results', inspectionLead:'Matched slides let you review both semantic differences and the visual result together.', resultPair:'{original} → {revised}', slides:'Slides', textElements:'Text', objects:'Objects', noTitle:'(Untitled)', structureDetails:'View parsed slide structure',
+          statusOne:'Choose the other file.', statusReady:'Ready to compare.', statusProcessing:'Analyzing PPTX files', statusMatching:'Matching corresponding slides', statusSemantic:'Reviewing semantic changes', statusDone:'Comparison complete.',
+          inspectionTitle:'Comparison results', resultPair:'{original} → {revised}', slides:'Slides', textElements:'Text', objects:'Objects', noTitle:'(Untitled)', structureDetails:'View parsed slide structure',
           summaryUnchanged:'Unchanged', summaryChanged:'Changed', summaryAdded:'Added', summaryRemoved:'Removed', summaryMoved:'Moved', slideSummaryLabel:'Slide summary', changeBreakdownTitle:'Change breakdown', breakdownHint:'Counts of changed elements. Some changes appear in more than one category.', changeUnit:'items', slideUnit:'slides', semanticText:'Text changes', semanticNumber:'Number changes', semanticObject:'Objects', semanticImage:'Images', semanticLayout:'Layout', semanticFormatting:'Formatting', semanticTextNote:'Changed text elements', semanticNumberNote:'Changed numbers', semanticObjectNote:'Added, removed, or review', semanticImageNote:'Added, removed, or replaced', semanticLayoutNote:'Position, size, and rotation', semanticFormattingNote:'Basic text and shape styles', semanticNotes:'Speaker notes', semanticNotesNote:'Added, removed, or changed note text', filterLabel:'Show (slides)', searchLabel:'Find slides', searchPlaceholder:'Search titles or slide text', searchResult:'{count} slides', searchEmpty:'No matching slides. Try different search terms or filters.', filterAll:'All', filterText:'Text changes', filterNumber:'Number changes', filterObject:'Objects', filterImage:'Images', filterLayout:'Layout', filterFormatting:'Formatting', filterNotes:'Speaker notes', changedOnly:'Changed slides only', filterEmpty:'No changes match this filter.', showSemantic:'View changes', textChanged:'Changed', textAdded:'Added', textRemoved:'Removed', numberChanged:'Number changes', notesChanged:'Changed', notesAdded:'Added', notesRemoved:'Removed', notesTitle:'Speaker notes', beforeLabel:'Original', afterLabel:'Revised', emptyText:'(none)', objectTitle:'Text {index}', objectAdded:'Added', objectRemoved:'Removed', objectReview:'Review', imageReplaced:'Replaced', imageLayout:'Layout changed', objectAddedNote:'This object was added in the revised presentation.', objectRemovedNote:'This object was removed from the original presentation.', imageReplacedNote:'The image data changed.', imageLayoutNote:'The image data is the same, but its position or size changed.', unsupportedChangeNote:'This object changed, but detailed comparison is not supported yet.', resourceOriginal:'Original', resourceRevised:'Revised', resourceSame:'Same image data', typeShape:'Shape', typeImage:'Image', typeConnector:'Connector', typeGroup:'Group', typeTable:'Table', typeChart:'Chart', typeGraphicFrame:'Graphic', typeUnknown:'Object', layoutChanged:'Layout changed', formattingChanged:'Formatting changed', positionX:'Horizontal position', positionY:'Vertical position', sizeWidth:'Width', sizeHeight:'Height', rotation:'Rotation', fontFamily:'Font', fontSize:'Font size', fontBold:'Bold', fontItalic:'Italic', textColor:'Text color', fillColor:'Fill', lineColor:'Line color', lineWidth:'Line width', notSpecified:'Not specified', mixedValue:'Mixed formatting', enabledValue:'On', disabledValue:'Off', noneValue:'None', gradientValue:'Gradient', patternValue:'Pattern', compareSettings:'Comparison settings', layoutToleranceLabel:'Tiny position / size differences', layoutToleranceAuto:'Auto (ignore about 1 pt or less)', layoutToleranceStrict:'Compare exactly', layoutTolerance1px:'Ignore about 1 px or less', layoutTolerance2px:'Ignore about 2 px or less',
           statusUnchanged:'Unchanged', statusChanged:'Changed', statusAdded:'Added', statusRemoved:'Removed', statusMoved:'Moved', statusMovedChanged:'Moved + changed', statusReview:'Review',
           confidenceHigh:'High confidence', confidenceMedium:'Medium confidence', confidenceLow:'Review match',
           reasonContent:'Content matches', reasonIdentity:'Matched by slide identity', reasonSimilarity:'Content similarity {score}%', reasonAdded:'Only in revised file', reasonRemoved:'Only in original file',
-          reviewBanner:'There are {count} slides with a match or detailed change worth reviewing.', reasonUnsupported:'Unsupported detailed change detected', visualCompareTitle:'Visual compare', visualNavigation:'Slide navigation', visualCompareLead:'Inspect the selected matched slides in side-by-side, overlay, split, or blink mode.', visualFirst:'First visible result', visualPrev:'Previous slide', visualNext:'Next slide', visualLast:'Last visible result', overlayTopLabel:'Show on top', visualDiffTitle:'Changes on this slide', visualNoChanges:'No Semantic Diff was found on this slide.', visualAddedSlide:'This slide was added in the revised file.', visualRemovedSlide:'This slide was removed from the original file.', missingOriginal:'This slide does not exist in the original file.', missingRevised:'This slide does not exist in the revised file.', rendererPrimary:'High-fidelity preview', rendererFallback:'Basic preview', visualSelectionEmpty:'Select a slide from the list below.', visualSelectionHint:'Choose another row below to switch the preview.', reviewViewsLabel:'Switch views', reviewListTab:'Slide list', reviewPreviewTab:'Preview', visualChangesLabel:'Navigate changes', visualChangePrev:'Previous change', visualChangeNext:'Next change', visualOpacityLabel:'Top slide opacity', visualZoomLabel:'Zoom', visualZoomOut:'Zoom out', visualZoomIn:'Zoom in', visualZoomReset:'Reset to 100%', visualModeLabel:'View mode', visualModeSide:'Side by side', visualModeOverlay:'Overlay', visualModeSplit:'Split', visualModeBlink:'Blink', splitPosition:'Split position', visualCompareNote:'Elements detected by Semantic Diff are highlighted.', showVisualHighlights:'Show differences', hideVisualHighlights:'Hide differences', visualMarkerJoin:' · ', visualMarkerCaption:'Changes', visualMarkerFocus:'Highlight this change', inspectInPreview:'Show in preview', inspectNoPosition:'This change has no position on the slide.', previewUnavailable:'There is no slide to preview.', previewModeOverlayNote:'The original slide is shown underneath and the revised slide is layered on top.', previewModeBlinkNote:'The top slide appears and disappears at a steady interval.', previewModeSplitNote:'Drag the handle directly on the slide to adjust the left/right boundary.', previewModeSideNote:'The original and revised slides are shown next to each other.', slideLabelWithTitle:'{index}. {title}', noPreviewTitle:'Untitled slide', scopeTitle:'What you can compare', scopeLead:'Review content changes and visual differences, then save the comparison when needed.', scope1Title:'Content changes', scope1Body:'Review text, numbers, objects, images, and speaker-note changes slide by slide.', scope2Title:'Visual compare', scope2Body:'Inspect layout and formatting differences with side-by-side, overlay, split, and blink views.', scope3Title:'Save the comparison', scope3Body:'Save a self-extracting HTML report with high-fidelity previews. The report opens without runtime network access.',
-          buildInfo:'Build information', appVersion:'App version', builtAt:'Built at', dependencies:'Embedded dependencies', footer:'PPTX comparison stays in the browser',
-          helpNavigation:'Use First / Last in Visual compare to jump to the first / last result in the current filters. Previous / Next move one result at a time.',  helpBasicsTitle:'Basics', helpStep1:'Choose a .pptx for Original and another for Revised.', helpStep2:'Press Compare slides to analyze both presentations locally in your browser.', helpStep3:'Open a change detail and choose Show in preview to jump to that slide.', helpStep4:'Search titles or slide text, filter differences, and change the visual mode or zoom level.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'PowerPoint files are processed in your browser and are not sent to an external server.', helpNotesTitle:'About rendering', helpNoteVersion:'High-fidelity previews support text colors and chart rendering, but they are not fully PowerPoint-compatible. Masters, some advanced charts, SmartArt, and similar structures may still render differently.', helpNoteMatch:'Slides that were heavily rewritten or have several near-duplicates may be marked Review.', helpNoteFormat:'Supported input is .pptx. Password-protected files, ZIP64, and unusual compression methods are not supported.', helpNoteBrowser:'Compressed PPTX entries use the browser DecompressionStream feature. Browsers without it cannot analyze typical compressed PPTX files.', helpOffline:'Files remain on this device during processing.',
+          reviewBanner:'There are {count} slides with a match or detailed change worth reviewing.', reasonUnsupported:'Unsupported detailed change detected', visualCompareTitle:'Visual compare', visualNavigation:'Slide navigation', visualCompareLead:'Inspect the selected matched slides in side-by-side, overlay, split, or blink mode.', visualFirst:'First visible result', visualPrev:'Previous slide', visualNext:'Next slide', visualLast:'Last visible result', overlayTopLabel:'Show on top', visualDiffTitle:'Changes on this slide', visualNoChanges:'No Semantic Diff was found on this slide.', visualAddedSlide:'This slide was added in the revised file.', visualRemovedSlide:'This slide was removed from the original file.', missingOriginal:'This slide does not exist in the original file.', missingRevised:'This slide does not exist in the revised file.', rendererPrimary:'High-fidelity preview', rendererFallback:'Basic preview', visualSelectionEmpty:'Select a slide from the list below.', visualSelectionHint:'Choose another row below to switch the preview.', reviewViewsLabel:'Switch views', reviewListTab:'Slide list', reviewPreviewTab:'Preview', visualChangesLabel:'Navigate changes', visualChangePrev:'Previous change', visualChangeNext:'Next change', visualOpacityLabel:'Top slide opacity', visualZoomLabel:'Zoom', visualZoomOut:'Zoom out', visualZoomIn:'Zoom in', visualZoomReset:'Reset to 100%', visualModeLabel:'View mode', visualModeSide:'Side by side', visualModeOverlay:'Overlay', visualModeSplit:'Split', visualModeBlink:'Blink', splitPosition:'Split position', visualCompareNote:'Elements detected by Semantic Diff are highlighted.', showVisualHighlights:'Show differences', hideVisualHighlights:'Hide differences', visualMarkerJoin:' · ', visualMarkerCaption:'Changes', visualMarkerFocus:'Highlight this change', inspectInPreview:'Show in preview', inspectNoPosition:'This change has no position on the slide.', previewUnavailable:'There is no slide to preview.', previewModeOverlayNote:'The original slide is shown underneath and the revised slide is layered on top.', previewModeBlinkNote:'The top slide appears and disappears at a steady interval.', previewModeSplitNote:'Drag the handle directly on the slide to adjust the left/right boundary.', previewModeSideNote:'The original and revised slides are shown next to each other.', slideLabelWithTitle:'{index}. {title}', noPreviewTitle:'Untitled slide', scopeTitle:'Reviewing the results', scope1Title:'Find a change', scope1Body:'Search slide titles and text or filter by change type. The arrows below the preview step through the matching slides.', scope2Title:'Compare layouts', scope2Body:'Use Overlay or Split to check the position of text and images.', scope3Title:'Save a report', scope3Body:'The HTML report includes slides hidden by your filters. You can open it offline.',
+          helpBasicsTitle:'How to compare',
+          helpStep1:'Choose the original and revised files, then select Compare slides.',
+          helpStep2:'In the slide list, select View changes to check text, numbers, images, layout, formatting and speaker notes.',
+          helpStep3:'Select Show in preview to open the corresponding slide.',
+          helpNotesTitle:'Limitations',
+          helpNoteFormat:'Use .pptx files. Password-protected files, ZIP64 archives and some compression methods are not supported.',
+          helpNoteMatch:'Similar slides can be paired incorrectly. Check pairs marked Review against the originals.',
+          helpNoteVersion:'Fonts, slide masters, charts and SmartArt may look different in PowerPoint.',
+          helpReplacement:'Replacing or swapping files, comparing again or changing the position and size tolerance cancels a report in progress.',
+          helpPrivacyTitle:'Privacy',
+          helpPrivacyBody:'Files stay on your device. Check the report for sensitive text, images and speaker notes before sharing it.',
+          rendererPurpose:'Renders slide previews. PPTX Diff adjusts text color precedence at runtime.',
+          buildInfo:'About this app',
+          appVersion:'Version',
+          appLicense:'License',
+          builtAt:'Built at',
+          licenseTextTitle:'Full license text',
+          thirdPartyTitle:'Third-party library & license',
           slideBackground:'Slide background', slideDimensions:'Slide dimensions', pptxTooLarge:'This PPTX exceeds the input limits (100 MiB per file, 64 MiB per expanded ZIP entry, 256 MiB total expanded data, or 10,000 ZIP entries).',
           thumbnailLabel:'First slide', thumbnailLoading:'Loading first slide…', thumbnailUnavailable:'Preview unavailable',
-          invalidType:'Choose a PPTX file.', invalidZip:'The PowerPoint file could not be read. It may be damaged or use an unsupported format.', encryptedZip:'Password-protected PowerPoint files are not supported.', zip64Unsupported:'This PowerPoint uses a large ZIP format that is not currently supported.', compressionUnsupported:'This PPTX uses an unsupported ZIP compression method.', browserUnsupported:'This browser cannot decompress this PPTX. Try the latest Chrome or Edge.', pptxStructureMissing:'The PowerPoint slide structure could not be found.', malformedXml:'An internal PowerPoint XML file could not be read.', analysisFailed:'Comparison failed.', swapped:'Files swapped.', saveReport:'Save comparison as HTML', reportConfirm:'The saved HTML can contain text, images, and speaker notes from the compared presentations. Review it before sharing.', reportConfirmTitle:'Save HTML report', reportFilename:'File name', reportConfirmCancel:'Cancel', reportConfirmOk:'Save', reportPreparing:'Preparing and compressing high-fidelity previews…', reportSaved:'Comparison report saved as HTML.', reportFailed:'The HTML report could not be created.', reportTitle:'PPTX Diff comparison report', reportGenerated:'Generated', reportFiles:'Compared files', reportHighFidelityPreview:'High-fidelity preview', reportPreviewFallback:'Preview could not be generated.', reportPrivacy:'This HTML may contain text, images, and speaker notes from the compared presentations. Review it before sharing.'
+          invalidType:'Choose a PPTX file.', invalidZip:'The PowerPoint file could not be read. It may be damaged or use an unsupported format.', encryptedZip:'Password-protected PowerPoint files are not supported.', zip64Unsupported:'This PowerPoint uses a large ZIP format that is not currently supported.', compressionUnsupported:'This PPTX uses an unsupported ZIP compression method.', browserUnsupported:'This browser cannot decompress this PPTX. Try the latest Chrome or Edge.', pptxStructureMissing:'The PowerPoint slide structure could not be found.', malformedXml:'An internal PowerPoint XML file could not be read.', analysisFailed:'Comparison failed.', swapped:'Files swapped.', saveReport:'Save comparison as HTML', reportConfirm:'The report includes all slides, even those hidden by filters. Check the text, images and speaker notes before sharing.', reportConfirmTitle:'Save HTML report', reportFilename:'File name', reportConfirmCancel:'Cancel', reportConfirmOk:'Save', reportPreparing:'Preparing and compressing high-fidelity previews…', reportSaved:'Comparison report saved as HTML.', reportFailed:'The HTML report could not be created.', reportTitle:'PPTX Diff comparison report', reportGenerated:'Generated', reportFiles:'Compared files', reportHighFidelityPreview:'High-fidelity preview', reportPreviewFallback:'Preview could not be generated.', reportPrivacy:'This HTML may contain text, images, and speaker notes from the compared presentations. Review it before sharing.'
         }
       };
 
@@ -1474,7 +1751,6 @@
         $('#languageButton').textContent=state.language==='ja'?'EN':'JA';
         document.title=state.language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
         $('#brandName').textContent=state.language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
-        $('#footerName').textContent=state.language==='ja'?APP_CONFIG.nameJa:APP_CONFIG.name;
         if(state.phase==='processing') $('#analyzeButtonLabel').textContent=t('analyzing');
         if(state.reportBusy) $('#saveReportButtonLabel').textContent=t('reportPreparing');
         renderFileSlot('original'); renderFileSlot('revised'); updateReadyState();
@@ -1494,7 +1770,7 @@
         $('#analyzeButton').disabled=!ready || state.phase==='processing';
         $('#swapButton').disabled=state.phase==='processing' || (!state.slots.original.file && !state.slots.revised.file);
         if (state.phase==='processing' || state.phase==='error' || state.phase==='result') return;
-        if (!state.slots.original.file && !state.slots.revised.file) { state.phase='empty'; setStatus(t('statusChoose')); }
+        if (!state.slots.original.file && !state.slots.revised.file) { state.phase='empty'; setStatus(''); }
         else if (!ready) { state.phase='ready'; setStatus(t('statusOne')); }
         else { state.phase='ready'; setStatus(t('statusReady')); }
       }
@@ -3626,9 +3902,14 @@
 
       $('#languageButton').addEventListener('click',()=>{ state.language=state.language==='ja'?'en':'ja'; try{localStorage.setItem('pptx-diff-language',state.language);}catch{} applyLanguage(); });
       const helpDialog=$('#helpDialog');
-      $('#helpButton').addEventListener('click',()=>helpDialog.showModal()); $('#closeHelpButton').addEventListener('click',()=>helpDialog.close());
+      $('#helpButton').addEventListener('click',()=>{ helpDialog.showModal(); $('#helpBody').scrollTop=0; });
+      $('#closeHelpButton').addEventListener('click',()=>helpDialog.close());
       helpDialog.addEventListener('click',event=>{ if(event.target!==event.currentTarget)return; const r=helpDialog.getBoundingClientRect(); if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) helpDialog.close(); });
-      $('#versionBadge').textContent=`v${APP_CONFIG.version}`; $('#buildVersion').textContent=APP_CONFIG.version; $('#builtAt').textContent=BUILD_MANIFEST.generatedAtUtc||'—'; $('#dependencyCount').textContent=String(BUILD_MANIFEST.dependencies?.length||0);
+      $('#footerVersion').textContent=`v${APP_CONFIG.version}`;
+      $('#buildVersion').textContent=APP_CONFIG.version;
+      const buildDate=new Date(BUILD_MANIFEST.generatedAtUtc || '');
+      $('#builtAt').textContent=Number.isFinite(buildDate.getTime()) ? buildDate.toISOString().slice(0,16).replace('T',' ')+' UTC' : '—';
+      $('#rendererVersion').textContent=BUILD_MANIFEST.dependencies.find(dep=>dep.id==='pptx-renderer')?.version || '—';
       window.addEventListener('pagehide',()=>{
         clearMatchThumbnails();
         for(const slot of ['original','revised'])releaseSlotThumbnail(state.slots[slot]);

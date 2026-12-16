@@ -26,11 +26,13 @@
 - Prefer high-fidelity presentation rendering with a basic slide fallback; handle loading, invalid PPTX, replacement and swap without stale content or URLs.
 - Keep Comparison settings expandable but without a surrounding border.
 
-## Phone footer and Help metadata
+## File selection, footer and Help
 
-- Hide only the informational footer at the existing 760px phone breakpoint. Preserve functional navigation and controls.
-- Show existing build metadata quietly at the very end of How to use & Notes on both desktop and phone. No new phone metadata hiding.
-- Use `Fully local processing` for the existing `完全ローカル処理` badge. Keep distinct privacy statements, app versions, dependencies and application behavior unchanged.
+- Keep the app name and question-mark Help button in the header. Do not display a version badge there. Use a short lead and programmatically associate each picker and replacement button with its Original or Revised heading.
+- Above 760px, keep the drop zones visible. At 760px and below, omit the drop prompts and show two full-width native file-picker actions with a vertical swap icon. At 320 × 568 the initial Compare slides action must fit without scrolling.
+- Place the version and MIT License beside a separate GitHub link in the desktop footer. The footer follows the results and stays near the bottom on short pages. Hide this informational footer on phones.
+- End Help with a keyboard-accessible About this app disclosure on both phone and desktop. Use the app config version, actual manifest build time in UTC (not the current time), app license and renderer version. Include the MIT and embedded renderer license texts offline. Reopening Help starts at the instructions.
+- Comparison stays local. Explain that filters narrow the view but not the exported report, which can include text, images and speaker notes.
 
 ## v1.0.3 — Bounded modal dialogs
 

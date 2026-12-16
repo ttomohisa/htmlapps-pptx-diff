@@ -23,7 +23,10 @@ function indexAfter(text, earlier, later, label) {
 }
 
 expect(config.version === '1.0.5', 'app.config.json must be v1.0.5');
-expect(source.includes('id="versionBadge">v1.0.5</span>'), 'source version badge is not v1.0.5');
+expect(!source.includes('id="versionBadge"'), 'the app version should not appear in the header');
+expect(source.includes("$('#footerVersion').textContent=`v${APP_CONFIG.version}`") &&
+  source.includes("$('#buildVersion').textContent=APP_CONFIG.version"),
+  'footer and Help must use the current app.config.json version');
 expect(dist.includes('\"version\":\"1.0.5\"'), 'dist/index.html does not embed v1.0.5 config');
 expect(depManifest.app?.version === '1.0.5', 'dependency manifest version is not v1.0.5');
 expect(!/__([A-Z0-9_]+)__/.test(dist), 'dist/index.html contains unresolved build placeholders');
