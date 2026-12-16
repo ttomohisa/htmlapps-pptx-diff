@@ -26,11 +26,13 @@
 - Prefer high-fidelity presentation rendering with a basic slide fallback; handle loading, invalid PPTX, replacement and swap without stale content or URLs.
 - Keep Comparison settings expandable but without a surrounding border.
 
-## Phone footer and Help metadata
+## File selection, footer and Help
 
-- Hide only the informational footer at the existing 760px phone breakpoint. Preserve functional navigation and controls.
-- Show existing build metadata quietly at the very end of How to use & Notes on both desktop and phone. No new phone metadata hiding.
-- Use `Fully local processing` for the existing `完全ローカル処理` badge. Keep distinct privacy statements, app versions, dependencies and application behavior unchanged.
+- Keep the app name and question-mark Help button in the header. Do not display a version badge there. Use a short lead and programmatically associate each picker and replacement button with its Original or Revised heading.
+- Above 760px, keep the drop zones visible. At 760px and below, omit the drop prompts and show two full-width native file-picker actions with a vertical swap icon. At 320 × 568 the initial Compare slides action must fit without scrolling.
+- Place the version and MIT License beside a separate GitHub link in the desktop footer. The footer follows the results and stays near the bottom on short pages. Hide this informational footer on phones.
+- End Help with a keyboard-accessible About this app disclosure on both phone and desktop. Use the app config version, actual manifest build time in UTC (not the current time), app license and renderer version. Include the MIT and embedded renderer license texts offline. Reopening Help starts at the instructions.
+- Comparison stays local. Explain that the report can be limited to currently visible slides and that speaker note changes can be omitted without removing visible slide content.
 
 ## v1.0.3 — Bounded modal dialogs
 
@@ -44,10 +46,18 @@
 - Use #16624f with exact quarter-width/quarter-height background corner arcs; retain all compound-path cutouts and supplied artwork.
 - Keep header, favicon, and generated variants consistent; runtime dependencies and behavior stay unchanged.
 
+## v1.1.0 — Find slides and choose what to save
+
+- Convert the Added / Removed / Moved summary cells to accessible toggle buttons. They share the single active filter with semantic categories, combine with search and Changed slides only, and leave global summary counts unchanged. The existing All button clears the active status.
+- Make the preview pager position a button that opens a labeled source-slide jump dialog. Both sides of a matched pair lead to the same row. Accept full-width digits; keep current filters and selection on invalid or hidden targets. On mobile, status filtering opens the list and direct navigation stays with the preview.
+- Offer All slides and Visible slides in the report dialog. Capture visible row IDs with the comparison before confirmation. Show both counts; disable Visible slides when it would export zero rows. All slides and including note changes are the defaults on each opening.
+- Take snapshots and compute summary changes from the exported rows only. If Include speaker note changes is off, omit note diff content and note metrics. Recompute status without note changes while preserving matching results, move/review flags, and the live comparison. This is not a general redaction feature.
+- Keep report generation offline, including its plain HTML fallback. Verify both outputs using distinct synthetic note text, including added / removed notes and a note-only matched slide.
+
 ## 1. Product identity
 
 - **Name:** PPTX Diff
-- **Version:** v1.0.5
+- **Version:** v1.1.0
 - **Purpose:** Compare two `.pptx` files locally, match corresponding slides, review semantic and visual changes, compare speaker notes, and save a local high-fidelity HTML report.
 - **Primary users:** People reviewing revisions of business presentations.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`.
@@ -84,7 +94,7 @@ Semantic Diff
 6. Filter changes by Text, Number, Object, Image, Layout, Formatting, or Speaker notes, optionally limiting the list to changed slides.
 7. Select a slide and use high-fidelity Visual Compare with Side by side, Overlay, Split, or Blink.
 8. Expand **View changes** to inspect property-level differences without losing the current Visual Compare selection.
-9. Save an HTML report with a user-editable filename; use self-extracting HTML when compression is available.
+9. Name and save an HTML report containing all or currently visible rows; speaker note changes are optional. Use self-extracting HTML when compression is available.
 10. Adjust tiny position / size tolerance when strict geometry comparison is needed.
 11. Expand parsed slide structure only when lower-level inspection is useful.
 
@@ -286,7 +296,7 @@ Moved can overlap with Changed.
 - Primary color `#16624F`.
 - `assets/favicon.svg` is also the upper-left app icon.
 - Clear empty, ready, processing, result, review, and error states.
-- Result filters: All / Text / Number / Objects / Images / Layout / Formatting / Speaker notes, plus Changed slides only.
+- Result filters: All / Text / Number / Objects / Images / Layout / Formatting / Speaker notes, or Added / Removed / Moved via the summary. Changed slides only and text search combine with the chosen filter.
 - Property differences show Original → Revised values.
 - Color properties include a visual swatch plus textual value; color is not the only signal.
 - Status region uses `aria-live`.
@@ -325,7 +335,7 @@ Current stable Chrome and Edge are primary. Firefox and Safari are best-effort. 
 - Speaker-note changes are detected independently from visible slide text changes.
 - Note-only slide changes mark the matched slide Changed.
 - Speaker-note filtering returns only rows with note changes.
-- Changed slides only hides unchanged rows without changing category counts or comparison data.
+- Changed slides only hides unchanged rows without altering comparison data or the global slide summary.
 - HTML report export is a single local HTML file and includes a privacy warning before save.
 - The report contains no source PPTX binary and requires no runtime network access.
 
@@ -378,7 +388,7 @@ Visual Compare deliberately avoids estimating the exact changed word position in
 
 ### Visual Compare navigation and marker linkage
 
-- First / previous / next / last navigation stays at the top right on wide screens and on its own full-width row on narrow screens, next to the preview and independent of the selected slide title length.
+- Slide navigation stays immediately below the preview: next to zoom on desktop, in its own row on phones. It does not shift with the slide title or the change list.
 - Change labels use the same category labels and ordinal numbers as the corresponding cards under **Changes on this slide** (for example, `Text 1`, `Layout 1`, `Formatting 1`).
 - Clicking a change label highlights the linked visual frame and Semantic Diff card in place. It does not scroll the page or move the user to another location.
 - Users can hide or show all on-slide markers without changing comparison results or the Semantic Diff cards.
@@ -417,10 +427,10 @@ Release automation: After an approved PR is manually merged into `main`, the exi
 
 - Source replacement, swapping, and repeated comparison invalidate prior parsing, renderer preparation, results, and report work. Only the current analysis may publish renderer/model state, errors, progress, or busy-control cleanup.
 - Invalid/empty file-picker input does not replace a valid source. No new Cancel control is introduced.
-- A report captures one comparison's filenames, semantic rows, language, and renderer presentations before confirmation. Duplicate save clicks do not open overlapping confirmations. The confirmation dialog includes an editable filename; sanitize unsafe characters and append the .html extension before downloading.
+- A report captures one comparison's filenames, semantic rows, visible IDs, language, and renderer presentations before confirmation. Duplicate save clicks do not open overlapping confirmations. The confirmation dialog includes an editable filename; sanitize unsafe characters and append the .html extension before downloading.
 - Replacing/swapping files, comparing again, or changing geometry tolerance cancels a pending report. Stale snapshot/compression completions do not download or show saved/failed notifications for the new comparison.
 - Report media caches and transient render handles belong to the report that created them; obsolete cleanup cannot clear a successor report's busy state or media.
-- Reports still include all comparison rows regardless of category or changed-only view filters. Renderer failure retains structural comparison and report preview fallbacks.
+- Reports default to all rows. The visible-only option captures the active search/filter together with the comparison. Report options never mutate or rematch the source rows. Renderer failure retains structural comparison and report preview fallbacks.
 - Regression checks use tiny fictitious slides with parser, renderer, and DOM boundary doubles. They cover interrupted success/failure, retry, confirmation cancellation, busy ownership, matching/filter/navigation controls, and source/root/readable/self-extract parity. They do not establish real browser PPTX rendering or download behavior.
 
 ## Header language controls

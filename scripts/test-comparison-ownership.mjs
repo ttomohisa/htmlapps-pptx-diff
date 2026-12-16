@@ -50,7 +50,7 @@ function setup() {
     showAppConfirmDialog:async()=>true,downloadBlobFile:(blob,name)=>downloads.push({blob,name}),waitForReportCharts:async()=>{},reportInlineComputedStyles(){},reportInlineBlobReferences:async()=>{},
     PptxError:class PptxError extends Error{}
   });
-  const names=['t','setStatus','setPhase','updateReadyState','renderFileSlot','acceptFile','releaseModelUrls','disposeVisualRenderHandles','clearRendererCache','releaseRendererCache','resetComparison','updateReportState','invalidateReport','captureReportContext','guardReport','prepareHighFidelityPresentation','analyze','rowMatchesFilter','selectedVisualRow','visibleVisualRows','visualRowIndex','syncMatchSelection','selectVisualPair','navigateVisual','statusDescriptor','reportEscape','reportDiffText','reportStatus','reportFaviconHref','renderedSize','reportHighFidelitySnapshot','buildReportPreviewSnapshots','reportPreviewMarkup','reportPropertyLabel','reportPropertyValue','mixedValue','displayPropertyValue','reportChangeBlocks','createReportHtml','normalizeReportFilename','gzipReportHtml','bytesToBase64','createSelfExtractingReportHtml','buildDownloadableReportHtml'];
+  const names=['t','formatNumber','setStatus','setPhase','updateReadyState','renderFileSlot','acceptFile','releaseModelUrls','disposeVisualRenderHandles','clearRendererCache','releaseRendererCache','resetComparison','updateReportState','invalidateReport','captureReportContext','selectReportContent','guardReport','prepareHighFidelityPresentation','analyze','rowMatchesFilter','selectedVisualRow','visibleVisualRows','visualRowIndex','syncMatchSelection','selectVisualPair','navigateVisual','statusDescriptor','reportEscape','reportDiffText','reportStatus','reportFaviconHref','renderedSize','reportHighFidelitySnapshot','buildReportPreviewSnapshots','reportPreviewMarkup','reportPropertyLabel','reportPropertyValue','mixedValue','displayPropertyValue','reportChangeBlocks','createReportHtml','normalizeReportFilename','gzipReportHtml','bytesToBase64','createSelfExtractingReportHtml','buildDownloadableReportHtml'];
   vm.runInContext(stateCode+'\n'+matchingCode+'\n'+names.map(fn).join('\n')+'\n'+listener("      $('#saveReportButton').addEventListener('click',async()=>{", "      document.querySelectorAll('[data-diff-filter]')")+'\n'+listener("      $('#swapButton').addEventListener('click',()=>{", '      class PptxError')+'\n'+listener("      $('#layoutTolerance').addEventListener('change'", "      $('#languageButton')"),context);
   const state=vm.runInContext('state',context); state.rendererModule=renderer;
   return {context,state,node,downloads,toasts,revoked,renderCalls,parsed,parseGates,renderGates,snapshotGates};
@@ -163,4 +163,33 @@ for(const replacement of [true,false]) test(`late visual media cleanup ${replace
 
  test('report filename is editable and sanitized without changing the comparison',async()=>{
   const h=setup();await initial(h);h.node('#reportFilename').value='Review: July.html';await h.node('#saveReportButton').click();assert.equal(h.downloads[0].name,'Review_ July.html');assert.equal(h.context.normalizeReportFilename('CON'),'_CON.html');assert.equal(h.context.normalizeReportFilename(' .html '),'pptx-diff-report.html');assert.equal(h.context.normalizeReportFilename('review.HTM'),'review.html');assertReady(h);
+});
+
+test('filtered note-free report freezes row membership and recomputes its summary',()=>{
+  const h=setup();
+  const row=(pairId,title,notes,semantic={})=>({
+    pairId,original:{index:pairId,title,notesText:'ORIGINAL_SECRET_'+pairId},revised:{index:pairId,title,notesText:'REVISED_SECRET_'+pairId},
+    confidence:'high',semanticChanged:!!notes||!!semantic.textChanges?.length,
+    semantic:{notesChanges:notes?[{diff:{original:[{kind:'removed',text:'BEFORE_SECRET'}],revised:[{kind:'added',text:'AFTER_SECRET'}]}}]:[],...semantic}
+  });
+  const selected=row(1,'Selected slide',true), excluded=row(2,'Completely hidden slide',true);
+  h.state.matching={rows:[selected,excluded],summary:{changed:2},semanticSummary:{notes:2}};
+  h.state.models={original:{filename:'original.pptx'},revised:{filename:'revised.pptx'}};
+  selected.original.text=[];selected.revised.text=[];excluded.original.text=[];excluded.revised.text=[];
+  h.state.searchTerms=['selected'];
+  const context=h.context.captureReportContext();
+  h.state.searchTerms=[];selected.revised.title='Future state';
+  assert.deepEqual(Array.from(context.visibleIds||[]),[1],'snapshot only the visible IDs before confirmation');
+  const exportData=h.context.selectReportContent(context,{scope:'visible',includeNotes:false});
+  assert.equal(exportData.matching.rows.length,1);
+  assert.equal(exportData.matching.summary.changed,0);
+  assert.equal(exportData.matching.summary.unchanged,1);
+  assert.equal(exportData.matching.semanticSummary.notes,0);
+  assert.doesNotMatch(JSON.stringify(exportData),/SECRET/);
+  const html=h.context.createReportHtml(new Map(),context,exportData);
+  assert.match(html,/Selected slide/);
+  assert.match(html,/statusUnchanged/);
+  assert.doesNotMatch(html,/SECRET|Completely hidden slide|semanticNotes|Future state/);
+  assert.match(h.context.createReportHtml(new Map(),context),/BEFORE_SECRET/);
+  assert.match(selected.revised.notesText,/REVISED_SECRET/,'exclude notes from exports, not from the comparison');
 });

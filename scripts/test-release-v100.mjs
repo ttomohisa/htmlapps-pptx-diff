@@ -22,10 +22,13 @@ function indexAfter(text, earlier, later, label) {
   expect(a >= 0 && b > a, label);
 }
 
-expect(config.version === '1.0.5', 'app.config.json must be v1.0.5');
-expect(source.includes('id="versionBadge">v1.0.5</span>'), 'source version badge is not v1.0.5');
-expect(dist.includes('\"version\":\"1.0.5\"'), 'dist/index.html does not embed v1.0.5 config');
-expect(depManifest.app?.version === '1.0.5', 'dependency manifest version is not v1.0.5');
+expect(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(config.version), 'app.config.json must contain stable SemVer');
+expect(!source.includes('id="versionBadge"'), 'the app version should not appear in the header');
+expect(source.includes("$('#footerVersion').textContent=`v${APP_CONFIG.version}`") &&
+  source.includes("$('#buildVersion').textContent=APP_CONFIG.version"),
+  'footer and Help must use the current app.config.json version');
+expect(JSON.parse(dist.match(/const APP_CONFIG = (.+);/)[1]).version === config.version, 'dist/index.html version differs from app.config.json');
+expect(depManifest.app?.version === config.version, 'dependency manifest version differs from app.config.json');
 expect(!/__([A-Z0-9_]+)__/.test(dist), 'dist/index.html contains unresolved build placeholders');
 expect(dist.includes("connect-src 'none'"), 'runtime network blocking CSP is missing');
 expect(!/https?:\/\//i.test(dist.match(/<script[^>]*src=["'][^"']+/gi)?.join('\n') || ''), 'external runtime script reference found');
@@ -62,7 +65,7 @@ expect(source.includes('<link rel="icon" href="${reportEscape(reportFaviconHref(
 // Embedded dependency contract.
 expect(depManifest.dependencies?.length === 1, 'unexpected release dependency count');
 expect(depManifest.dependencies[0].package === '@aiden0z/pptx-renderer', 'pptx renderer dependency is missing');
-expect(depManifest.dependencies[0].version === '1.2.4', 'pptx renderer must remain pinned at 1.2.4 for v1.0.5');
+expect(depManifest.dependencies[0].version === '1.2.4', 'pptx renderer must remain pinned at the reviewed 1.2.4');
 
 // README structure follows the established PDF Organizer repository style.
 for (const [name, text] of [['README.md', readme], ['README.ja.md', readmeJa]]) {
@@ -76,10 +79,10 @@ for (const [name, text] of [['README.md', readme], ['README.ja.md', readmeJa]]) 
 expect(readme.includes('assets/screenshot-en.png'), 'English README must reference screenshot-en.png');
 expect(readmeJa.includes('assets/screenshot.png'), 'Japanese README must reference screenshot.png');
 
-expect(readme.includes('**v1.0.5 is the stable release.**'), 'English README stable-release status is missing');
-expect(readmeJa.includes('**v1.0.5 は正式版です。**'), 'Japanese README stable-release status is missing');
-expect(read('APP_SPEC.md').includes('**Version:** v1.0.5'), 'APP_SPEC version is not v1.0.5');
-expect(read('CHANGELOG.md').includes('## 1.0.5'), 'CHANGELOG 1.0.5 entry is missing');
+expect(readme.includes(`**Source version: v${config.version}.**`), 'English README stable-release status is missing');
+expect(readmeJa.includes(`**このソースのバージョン：v${config.version}。**`), 'Japanese README stable-release status is missing');
+expect(read('APP_SPEC.md').includes(`**Version:** v${config.version}`), 'APP_SPEC version differs from app.config.json');
+expect(read('CHANGELOG.md').split('\n').some(line => line === `## ${config.version}` || line.startsWith(`## ${config.version} - `)), 'Current CHANGELOG version entry is missing');
 expect(bytes('assets/screenshot.png').length > 10000, 'Japanese release screenshot is missing or unexpectedly small');
 expect(bytes('assets/screenshot-en.png').length > 10000, 'English release screenshot is missing or unexpectedly small');
 
@@ -92,4 +95,4 @@ expect(restored.equals(distBytes), 'self-extract payload does not restore dist/i
 const sourceHash = crypto.createHash('sha256').update(distBytes).digest('hex');
 expect(selfExtract.includes(`name="self-extract-source-sha256" content="${sourceHash}"`), 'self-extract source hash metadata does not match dist/index.html');
 
-console.log('[OK] v1.0.5 stable-release guards passed.');
+console.log(`[OK] v${config.version} release guards passed.`);

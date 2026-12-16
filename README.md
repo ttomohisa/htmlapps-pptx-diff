@@ -56,19 +56,21 @@ The builder uses Windows PowerShell and `tar.exe`; Node.js, Python, and a local 
 
 ## Usage
 
-1. Add the **Original** PowerPoint file.
-2. Add the **Revised** PowerPoint file.
+1. Under **Original**, choose the earlier .pptx file. On desktop you can also drop it into that area.
+2. Under **Revised**, choose the newer .pptx file. Use the arrows between the files to swap them.
 3. Select **Compare slides**.
-4. Review the first slide in **Visual compare**; use the pager to move between slides.
+4. Use the pager below **Visual compare** to step through slides. Select the position (for example, **2 / 12**) to jump by a slide number in either file.
 5. Review the matched slide list. Slides can be marked Unchanged, Changed, Added, Removed, Moved, or Review.
 6. Expand **View changes** for text, number, object, image, layout, formatting, and speaker-note differences. Select a row or use Show in preview to return to that slide.
 7. Switch between **Side by side**, **Overlay**, **Split**, and **Blink**. Difference markers can be hidden without re-rendering the slide.
-8. Use the category filters or **Changed slides only** to narrow the result list.
-9. Use **Save comparison as HTML** when you need an offline report. Choose a file name in the confirmation dialog. The app asks for confirmation because the report can contain presentation text, images, and speaker notes.
+8. Filter by change type or use **Changed slides only**. Select **Added**, **Removed**, or **Moved** in the slide summary to filter by that status. Select **All** to clear the status filter.
+9. Select **Save comparison as HTML**. Name the file, choose which slides to save, and decide whether to include speaker note changes.
+
+Open **? → How to use & notes → About this app** for the version, UTC build time and license texts. The desktop footer also links to GitHub. The comparison and Help work offline; opening GitHub requires a connection.
 
 ### Visual comparison
 
-Use **First / Previous / Next / Last** directly below the preview to move through the currently filtered comparison rows. In Side by side mode the pager and viewport retain their positions when one slide is missing or the number of detected changes varies. First and Last jump to the visible boundaries, including added and removed slides. Navigation preserves expanded change details and scroll position; the current row is also identified for assistive technology.
+Use **First / Previous / Next / Last** directly below the preview to move through the currently filtered comparison rows. In Side by side mode the pager and viewport retain their positions when one slide is missing or the number of detected changes varies. First and Last jump to the visible boundaries, including added and removed slides. Navigation retains open change details and avoids jumping the page. To enter a number, select the position, choose a presentation, and enter a slide number from that file. If the slide is hidden, clear the current filter and try again.
 
 The separate previous/next change controls step through the currently selected slide's differences. Notes and changes without positional data cannot be outlined on a slide. On phones, switch between the **Slide list** and **Preview** tabs.
 
@@ -78,11 +80,11 @@ For text changes, PPTX Diff outlines the matched text box rather than guessing t
 
 ### HTML report
 
-Replacing or swapping files, comparing again, or changing geometry tolerance cancels a pending report. Save again from the new comparison. Each report keeps one comparison and language throughout confirmation, preview generation, and compression. View filters still do not limit the exported slides.
+Replacing or swapping files, comparing again, or changing geometry tolerance cancels a pending report. Save again from the new comparison. The save dialog shows how many slides each choice includes. **All slides** ignores the filters. **Visible slides** uses the results as they stand when you open the dialog, and is unavailable when no slides match.
 
-The exported report contains the comparison summary, semantic differences, speaker-note changes, and high-fidelity slide snapshots. Individual slide sections can be collapsed.
+The summary and previews cover only the exported slides. Uncheck **Include speaker note changes** to leave out note text and note-change counts. A slide changed only in its notes is then marked Unchanged unless it was moved or requires review. The comparison on screen is unaffected.
 
-The source PPTX binaries are not embedded in the report, but content extracted from the presentations can be included. Review the report before sharing it.
+The report does not embed the original PPTX files. It still includes text and images from the slides, even when notes are excluded. Review it before sharing.
 
 When `CompressionStream` is available, the report is gzip-compressed into a self-extracting HTML file. Opening that file uses `DecompressionStream` locally and does not require a network request.
 
@@ -166,7 +168,7 @@ PPTX ZIP parsing, slide matching, Semantic Diff, filtering, and report generatio
 
 ## Release status
 
-**v1.0.5 is the stable release.**
+**Source version: v1.1.0.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
 
 When a pull request is merged into `main` and `app.config.json` contains an unpublished stable Semantic Version, the `deploy-pages.yml` workflow builds and verifies the two standalone HTML files, then creates the matching `vX.Y.Z` Git tag and publishes a GitHub Release. Direct pushes and manual workflow runs do not publish releases. Existing tags and releases are never overwritten; a further release requires a version bump.
 
