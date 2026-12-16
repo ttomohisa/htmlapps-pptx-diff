@@ -82,7 +82,7 @@ function slideXml(text) {
   <p:sp><p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
    <p:spPr><a:xfrm><a:off x="600000" y="600000"/><a:ext cx="7900000" cy="1100000"/></a:xfrm>
     <a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
-   <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="3000"/>
+   <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="3000"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:rPr>
     <a:t>${text}</a:t></a:r></a:p></p:txBody>
   </p:sp>
  </p:spTree></p:cSld>
@@ -229,13 +229,15 @@ async function main(){
         await search.fill('FIRST_SLIDE_GAMMA');
         await page.waitForFunction(()=>document.querySelector('#matchList .match-row')&&!document.querySelector('#matchList').hidden);
         assert.equal(await page.locator('#matchList .match-row').count(),1);
+        assert.equal(await page.locator('#searchResultCount').innerText(),lang==='ja'?'1枚のスライド':'1 slide');
+        assert.equal(await page.locator('[data-filter-count="all"]').innerText(),lang==='ja'?'1 枚':'1 slide');
         await search.fill('');
         await page.waitForFunction(()=>document.querySelector('#searchResultCount')?.textContent==='' &&
           document.querySelector('#matchList .match-row')&&!document.querySelector('#matchList').hidden);
         const filterCount=await page.locator('[data-filter-count="all"]').innerText();
         assert.match(filterCount,lang==='ja'?/枚/:/slides/,'filter counts represent slides');
-        const unit=await page.locator('#semanticSummary .semantic-summary-unit').first().innerText();
-        assert.equal(unit,lang==='ja'?'件':'items','semantic counters represent changed elements');
+        const counters=await page.locator('#semanticSummary .semantic-summary-unit').evaluateAll(nodes=>nodes.map(unit=>[unit.parentElement.firstChild.textContent,unit.textContent]));
+        for(const [count,unit] of counters)assert.equal(unit,lang==='ja'?'件':count==='1'?'item':'items','semantic counters represent changed elements');
 
         // The list must use the same full renderer as the main slide preview.
         // Structural-only .slide-canvas thumbnails omit slide backgrounds.

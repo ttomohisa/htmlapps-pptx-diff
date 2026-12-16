@@ -4,6 +4,7 @@
 
 - Simplify the Japanese and English file selection screen. Keep desktop drop targets and give phone users two labeled pickers with the Compare action in view.
 - Move the version out of the header. Add offline app and renderer licenses with the UTC build time at the end of Help, plus a desktop-only footer with the version, MIT License and GitHub link.
+- Use singular English labels for one slide or change in search results, filters and summaries.
 - Clarify that HTML reports include slides hidden by filters. Preserve comparison and report generation behavior.
 
 ## 1.0.5 - 2026-11-22
