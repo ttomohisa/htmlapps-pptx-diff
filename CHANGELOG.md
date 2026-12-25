@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.1.0
 
 - Save all slides or just the current filtered results as HTML. Optionally omit speaker-note changes, including their contribution to changed-slide and note counts, without altering the comparison.

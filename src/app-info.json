@@ -1,0 +1,20 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "@aiden0z/pptx-renderer 1.2.4",
+      "file": "licenses/bundled/-aiden0z-pptx-renderer-LICENSE.txt",
+      "sha256": "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b"
+    }
+  ],
+  "sources": [
+    {
+      "component": "@aiden0z/pptx-renderer 1.2.4",
+      "sha256": "ce3ed6237030f52f9bab8e04f875434839fcd32ae656e3578f6e56cfcbd2b8c5"
+    }
+  ]
+}

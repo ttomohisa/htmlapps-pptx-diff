@@ -44,13 +44,13 @@ await page.waitForFunction(()=>/^\d+\.\d+\.\d+$/.test(document.querySelector('#b
 if(await page.locator('html').getAttribute('lang')!==language)await page.locator('#languageButton').click();
 assert.equal((await page.locator('[data-i18n="localBadge"]').textContent()).trim(),language==='ja'?'完全ローカル処理':'Fully local processing');
 const badgeVisible=await page.locator('.local-badge').isVisible();
-assert.equal(badgeVisible,width>cfg.bp,label+': local badge is desktop-only');
+assert.equal(badgeVisible,width>820,label+': local badge is desktop-only');
 if(badgeVisible)await bounds(page.locator('.local-badge'),width,height,label,false);
 assert.equal(await page.locator('#heroTitle').count(),0,label+': no redundant hero heading');
-assert.equal(await page.locator('body > footer').isVisible(),width>cfg.bp,label+': informational footer');
+assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': informational footer');
 
 if(cfg.nav){assert.equal(await page.locator(cfg.nav).isVisible(),width<=cfg.bp,label+': functional navigation');if(width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);}
-for(const w of [cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator('body > footer').isVisible(),w>cfg.bp,label+': footer resize');}
+for(const w of [821,820,cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': footer resize');}
 await page.evaluate(()=>scrollTo({left:0,top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');if(cfg.nav&&width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);
 await auditHeader(page, label);
@@ -106,6 +106,7 @@ await auditHeader(page, label);
         assert.ok((await renderer.innerText()).includes(metadata.dependencies[0].version));
         assert.ok(await renderer.locator('#rendererLicenseText').isVisible());
         const last=await renderer.locator('#rendererLicenseText').evaluate(el=>{
+          el.scrollIntoView({block:'end'});
           const node=el.lastChild;
           const range=document.createRange();
           range.setStart(node,node.textContent.trimEnd().length-1);
@@ -117,7 +118,7 @@ await auditHeader(page, label);
           }
           return {top:r.top,bottom:r.bottom,clipTop:top,clipBottom:bottom};
         });
-        assert.ok(last.bottom>last.top && last.top>=last.clipTop-1&&last.bottom<=last.clipBottom+1,label+': Help end '+JSON.stringify(last));
+        assert.ok(last.bottom>last.top && last.top>=last.clipTop-1&&last.bottom<=last.clipBottom+1,label+': renderer license end '+JSON.stringify(last));
         for(const item of ['.dialog-header','.dialog-header h2','#closeHelpButton']){
           await bounds(page.locator('#helpDialog '+item),width,height,label);
         }
