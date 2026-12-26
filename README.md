@@ -168,7 +168,7 @@ PPTX ZIP parsing, slide matching, Semantic Diff, filtering, and report generatio
 
 ## Release status
 
-**Source version: v1.1.0.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
+**Source version: v1.1.1.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
 
 When a pull request is merged into `main` and `app.config.json` contains an unpublished stable Semantic Version, the `deploy-pages.yml` workflow builds and verifies the two standalone HTML files, then creates the matching `vX.Y.Z` Git tag and publishes a GitHub Release. Direct pushes and manual workflow runs do not publish releases. Existing tags and releases are never overwritten; a further release requires a version bump.
 
@@ -187,3 +187,7 @@ Licensed under the [MIT License](LICENSE).
 ## Version and licensing
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
+
+## v1.1.1
+
+Use the label color at full opacity for slide counts in the comparison filters.
