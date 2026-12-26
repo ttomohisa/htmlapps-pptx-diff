@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-12-26
+
+- Use the label color at full opacity for slide counts in the comparison filters.
+
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.

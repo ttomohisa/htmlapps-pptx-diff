@@ -172,7 +172,7 @@ PPTX ZIP解析、スライド対応付け、Semantic Diff、フィルター、�
 
 ## リリース状況
 
-**このソースのバージョン：v1.1.0。** 公開済みの最新版は [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) から確認できます。
+**このソースのバージョン：v1.1.1。** 公開済みの最新版は [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) から確認できます。
 
 Pull Requestを `main` にマージし、`app.config.json` のバージョンが未公開の正式なSemantic Versioning形式であれば、`deploy-pages.yml` が単一HTMLをビルド・検証した後、`vX.Y.Z` のGitタグとGitHub Releaseを自動作成します。直接pushした場合や手動ワークフロー実行ではリリースしません。公開済みのタグ・Releaseは上書きしないため、次のリリースにはバージョン更新が必要です。
 
@@ -191,3 +191,7 @@ Copyright © 2026 ttomohisa
 ## バージョンとライセンス
 
 ヘルプの「アプリ情報」で、このファイルの版、生成日時（UTC）、本体のライセンス全文とソースコードの入手先を確認できます。画面幅が820px以下のときも同じ場所から開けます。「バージョン情報をコピー」に含まれるのは公開ビルド情報だけです。入力内容やファイル名は含みません。同梱ソフトウェア・素材の利用条件は、各項目の原文と帰属表示をご確認ください。
+
+## v1.1.1
+
+差分フィルターの枚数を項目名と同じ濃さで表示します。
