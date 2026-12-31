@@ -1800,7 +1800,9 @@
 
       function updateReportState() {
         const button=$('#saveReportButton');
-        button.disabled=Boolean(state.reportJob)||state.phase!=='result'||!state.models||!state.matching;
+        // A modal already blocks the page. Keep its trigger focusable for native
+        // focus restoration on cancel, then disable it during report generation.
+        button.disabled=state.reportBusy||state.phase!=='result'||!state.models||!state.matching;
         if(state.reportBusy) button.setAttribute('aria-busy','true'); else button.removeAttribute('aria-busy');
         $('#saveReportSpinner').hidden=!state.reportBusy;
         $('#saveReportButtonLabel').textContent=t(state.reportBusy?'reportPreparing':'saveReport');
@@ -3803,7 +3805,12 @@
           let settled=false;
           const finish=value=>{ if(settled) return; settled=true; cleanup(); try{dialog.close();}catch{} resolve(value); };
           const onCancel=event=>{ event.preventDefault(); finish(false); };
-          const onBackdrop=event=>{ const r=dialog.getBoundingClientRect(); if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) finish(false); };
+          const onBackdrop=event=>{
+            // Keyboard clicks on a checkbox can bubble with coordinates (0, 0).
+            if(event.target!==dialog)return;
+            const r=dialog.getBoundingClientRect();
+            if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)finish(false);
+          };
           const cleanup=()=>{ ok.removeEventListener('click',yes); cancel.removeEventListener('click',no); close.removeEventListener('click',no); dialog.removeEventListener('cancel',onCancel); dialog.removeEventListener('click',onBackdrop); };
           const yes=()=>finish(true), no=()=>finish(false);
           ok.addEventListener('click',yes); cancel.addEventListener('click',no); close.addEventListener('click',no); dialog.addEventListener('cancel',onCancel); dialog.addEventListener('click',onBackdrop);
@@ -3838,7 +3845,7 @@
       }
       $('#saveReportButton').addEventListener('click',async()=>{
         if(state.phase!=='result'||!state.matching||!state.models||state.reportJob) return;
-        const context=captureReportContext(); state.reportJob=context; updateReportState();
+        const context=captureReportContext(); state.reportJob=context;
         try{
           const filenameInput=$('#reportFilename'), scope=$('#reportScope'), includeNotes=$('#reportIncludeNotes');
           const all=$('#reportScopeAll'), visible=$('#reportScopeVisible');

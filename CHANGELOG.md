@@ -3,6 +3,7 @@
 ## 1.1.2
 
 - Keep slide previews in saved reports separate from the report document as static images. Only the compressed file's loader requires a script.
+- Keep the save dialog open when toggling speaker note changes with the keyboard and restore focus to Save on cancellation.
 - Start change navigation at the first change on a slide and keep the selected marker in sync with the counter.
 - Improve contrast for disabled filters and simplify the preview heading while retaining its accessible name.
 - Show each license once in Help alongside localized attribution. Correct the Japanese documentation for filtered reports.

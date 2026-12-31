@@ -51,6 +51,7 @@
 - Convert the Added / Removed / Moved summary cells to accessible toggle buttons. They share the single active filter with semantic categories, combine with search and Changed slides only, and leave global summary counts unchanged. The existing All button clears the active status.
 - Make the preview pager position a button that opens a labeled source-slide jump dialog. Both sides of a matched pair lead to the same row. Accept full-width digits; keep current filters and selection on invalid or hidden targets. On mobile, status filtering opens the list and direct navigation stays with the preview.
 - Offer All slides and Visible slides in the report dialog. Capture visible row IDs with the comparison before confirmation. Show both counts; disable Visible slides when it would export zero rows. All slides and including note changes are the defaults on each opening.
+- Pressing Space on the speaker notes checkbox toggles it and keeps the dialog open. Escape and a click on the backdrop cancel the export. A keyboard user who cancels returns to the Save button.
 - Take snapshots and compute summary changes from the exported rows only. If Include speaker note changes is off, omit note diff content and note metrics. Recompute status without note changes while preserving matching results, move/review flags, and the live comparison. This is not a general redaction feature.
 - Keep report generation offline, including its plain HTML fallback. Verify both outputs using distinct synthetic note text, including added / removed notes and a note-only matched slide.
 

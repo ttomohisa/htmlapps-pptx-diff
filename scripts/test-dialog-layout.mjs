@@ -94,7 +94,7 @@ test('canonical checker runs the modal contracts for all existing release target
   assert.match(loop, /& node \(Join-Path \$Root "scripts\/test-dialog-layout\.mjs"\) \$target\s+if \(\$LASTEXITCODE -ne 0\)/);
 });
 
-// Exercise unchanged production handlers, including cleanup and reopen. This
+// Exercise production handlers, including cleanup and reopen. This
 // proves promise/handler ownership only; browser modal/focus behavior is separate.
 function confirmationHarness() {
   const nodes = new Map();
@@ -102,7 +102,7 @@ function confirmationHarness() {
     if (!nodes.has(id)) nodes.set(id, { open: false, listeners: new Map(),
       addEventListener(type, callback) { if (!this.listeners.has(type)) this.listeners.set(type, new Set()); this.listeners.get(type).add(callback); },
       removeEventListener(type, callback) { this.listeners.get(type)?.delete(callback); },
-      dispatch(type, event = {}) { for (const callback of [...(this.listeners.get(type) || [])]) callback(event); },
+      dispatch(type, event = {}) { for (const callback of [...(this.listeners.get(type) || [])]) callback({ target:this, currentTarget:this, ...event }); },
       showModal() { this.open = true; }, close() { this.open = false; },
       getBoundingClientRect() { return { left: 10, right: 200, top: 10, bottom: 200 }; }
     });
@@ -125,6 +125,8 @@ for (const mode of ['cancel', 'close', 'escape', 'backdrop', 'save']) test(`${ta
       h.get('#appConfirmDialog').dispatch('cancel', { preventDefault() { prevented = true; } });
       assert.equal(prevented, true);
     } else if (mode === 'backdrop') {
+      h.get('#appConfirmDialog').dispatch('click', { target: h.get('#reportIncludeNotes'), clientX: 0, clientY: 0 });
+      assert.equal(h.get('#appConfirmDialog').open, true, 'keyboard activation inside the dialog does not cancel');
       h.get('#appConfirmDialog').dispatch('click', { clientX: 50, clientY: 50 });
       assert.equal(h.get('#appConfirmDialog').open, true, 'interior click does not cancel');
       h.get('#appConfirmDialog').dispatch('click', { clientX: 0, clientY: 0 });

@@ -140,7 +140,10 @@ async function main(engine=require('playwright').chromium,opts={}) {
         await open();
         assert.equal(await el('#reportScope').inputValue(),'all');
         assert.equal(await el('#reportIncludeNotes').isChecked(),true);
-        await el('#reportScope').selectOption('visible');await el('#reportIncludeNotes').uncheck();
+        await el('#reportScope').selectOption('visible');
+        await el('#reportIncludeNotes').press('Space');
+        assert.ok(await el('#appConfirmDialog').isVisible(),'keyboard toggling notes keeps the report dialog open');
+        assert.equal(await el('#reportIncludeNotes').isChecked(),false);
         assert.ok(await el('#appConfirmOk').isEnabled());
         const filtered=await save('filtered-report');
         const html=htmlPayload(filtered.wrapper);
@@ -193,6 +196,11 @@ async function main(engine=require('playwright').chromium,opts={}) {
         assert.equal(await el('#reportScope').inputValue(),'all','all slides can still be saved');
         assert.equal(await el('#reportIncludeNotes').isChecked(),true,'each new report has the original defaults');
         await click('#appConfirmCancel');
+        await el('#saveReportButton').press('Enter');
+        await el('#appConfirmDialog').waitFor();
+        await page.keyboard.press('Escape');
+        await el('#appConfirmDialog').waitFor({state:'hidden'});
+        assert.ok(await el('#saveReportButton').evaluate(e=>e===document.activeElement),'Escape restores keyboard focus');
         await el('#slideSearch').fill('Customer delivery milestones');await page.waitForFunction(()=>document.querySelectorAll('#matchList .match-row').length===1);
         // With notes excluded, this note-only comparison becomes unchanged in
         // the report without changing the source comparison or its filters.
