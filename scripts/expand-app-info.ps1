@@ -59,18 +59,15 @@ $sourceLink = ''
 if ($source) {
     $sourceLink = '<a data-bk-source href="' + (Encode-Info $source) + '" rel="noopener noreferrer" target="_blank">' + (Encode-Info $source) + '</a>'
 }
-$notices = @()
-if ($settings.includeNotices) {
-    $content = Read-InfoFile 'THIRD_PARTY_NOTICES.md'
-    $content = [regex]::Replace($content, '(?s)<!--\s*TEMPLATE:BEGIN\s*-->.*?<!--\s*TEMPLATE:END\s*-->', '').Trim()
-    $notices += '<pre>' + (Encode-Info $content) + '</pre>'
-}
+# Insert each verified license in its localized section. Developer notes stay in the source tree.
 foreach ($entry in $settings.bundled) {
     $file = [string]$entry.file
     if ($file -notmatch '^licenses/[A-Za-z0-9_./-]+$' -or $file.Contains('..')) { throw "Unexpected license path: $file" }
     $body = Read-InfoFile $file
     if ((Read-InfoHash $body) -ne $entry.sha256) { throw "Review changed license text: $file" }
-    $notices += '<details><summary>' + (Encode-Info $entry.name) + '</summary><pre>' + (Encode-Info $body) + '</pre></details>'
+    $marker = '<!--BK:' + $entry.marker + '-->'
+    if (!$Template.Contains($marker)) { throw "Missing offline license placeholder for $($entry.name)" }
+    $Template = $Template.Replace($marker, (Encode-Info $body))
 }
 if (!$Template.Contains('<!--BK:VERSION-->') -or !$Template.Contains('data-bk-license')) { throw 'Missing offline app information markers' }
 $values = [ordered]@{
@@ -83,7 +80,6 @@ $values = [ordered]@{
     'REV' = Encode-Info $revision
     'VARIANT' = Encode-Info $Variant
     'SOURCELINK' = $sourceLink
-    'NOTICES' = $notices -join "`n"
     'ORIGINAL' = Encode-Info $license
 }
 foreach ($token in $values.Keys) {

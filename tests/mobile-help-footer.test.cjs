@@ -8,7 +8,7 @@ const help = html.slice(html.indexOf('<dialog id="helpDialog"'), html.indexOf('<
 
 test('version moves out of the header; only the informational footer hides on phones', () => {
   assert.doesNotMatch(html, /versionBadge|version-badge/);
-  assert.ok(html.includes('@media (max-width: 760px) { body > footer { display: none; } }'));
+  assert.match(html, /@media\s*\(max-width:\s*820px\)\s*\{\s*\[data-bk-footer\]\s*\{\s*display:\s*none/);
   const footer = html.match(/<footer data-bk-footer>[\s\S]+?<\/footer>/)[0];
   assert.match(footer, /id="footerVersion"/);
   assert.match(footer, /(?:MIT License|<!--BK:LICENSE-->)/);
@@ -23,9 +23,14 @@ test('final Help section includes version, generated UTC and both license texts'
     assert.match(help, pattern);
   }
   assert.match(help, /class="about-icon"[\s\S]*?class="about-chevron"/);
-  assert.ok(help.includes(read('LICENSE').trim()));
+  assert.ok(help.includes('<!--BK:ORIGINAL-->'));
   assert.match(help, /@aiden0z\/pptx-renderer/);
-  assert.match(help, /Apache License[\s\S]+Version 2\.0, January 2004[\s\S]+END OF TERMS AND CONDITIONS/);
+  assert.ok(help.includes('<!--BK:RENDERERLICENSE-->'));
+  const built = read('pptx-diff.html').match(/<dialog id="helpDialog"[\s\S]+?<\/dialog>/)[0];
+  assert.equal((built.match(/<pre\b/g)||[]).length,2);
+  assert.ok(built.includes(read('LICENSE').trim().replaceAll('"','&quot;')));
+  assert.match(built, /Apache License[\s\S]+Version 2\.0, January 2004[\s\S]+END OF TERMS AND CONDITIONS/);
+  assert.doesNotMatch(built, /# Third-party notices|<!--BK:/);
 });
 
 test('the two native pickers and their visible actions retain distinct slot labels', () => {

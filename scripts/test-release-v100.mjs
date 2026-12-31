@@ -44,9 +44,9 @@ expect(source.includes("btn.disabled=key!=='all'&&count===0&&key!==state.diffFil
 expect(!source.includes('id="originalDrop" role="button"'), 'drop zone must not contain nested button semantics');
 
 // Chart regression: renderer DOM must be connected before awaiting readiness.
-indexAfter(source,
-  "frame.append(handle.element);\n          mount.replaceChildren(frame,createHighlightOverlay",
-  'await handle.ready;',
+const pane = source.slice(source.indexOf('async function hydrateHighFidelityPane('), source.indexOf('function createMissingPane('));
+const ready = pane.indexOf('await handle.ready;');
+expect(ready > 0 && /frame\.append\(handle\.element\);[\s\S]*?mount\.replaceChildren\(frame,/.test(pane.slice(0, ready)),
   'Visual Compare must mount the renderer DOM before awaiting handle.ready');
 indexAfter(source,
   'host.append(handle.element); document.body.append(host);',

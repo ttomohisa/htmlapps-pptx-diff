@@ -31,6 +31,12 @@ A generated HTML file is executable code. Distribute it through a trusted channe
 
 If an app uses `components/webrtc-qr-pairing.html`, treat the paired browser as an explicit data recipient. “No server upload” does not mean “data never leaves this device.” Keep the manual signaling and `iceServers: []` boundary visible in the UI/help text, and do not silently add STUN/TURN later.
 
+## Saved comparison reports
+
+The readable report forbids scripts. It displays renderer output as embedded SVG images and escapes the slide text used in the report itself. Slide links are inactive. The self-extracting file authorizes its decompression script with a fresh nonce for each export. The restored report applies the same script and network restrictions as the readable file.
+
+Reports can contain confidential slide text, image descriptions, images, filenames and speaker notes. Excluding note changes only omits those changes. Review the report before sharing it.
+
 ## Input files
 
 Applications created from this template may parse untrusted local files. Implementations should:

@@ -50,7 +50,12 @@ assert.equal(await page.locator('#heroTitle').count(),0,label+': no redundant he
 assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': informational footer');
 
 if(cfg.nav){assert.equal(await page.locator(cfg.nav).isVisible(),width<=cfg.bp,label+': functional navigation');if(width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);}
-for(const w of [821,820,cfg.bp+1,cfg.bp,width]){await page.setViewportSize({width:w,height});assert.equal(await page.locator('body > footer').isVisible(),page.viewportSize().width > 820,label+': footer resize');}
+for(const w of [821,820,cfg.bp+1,cfg.bp,width]){
+  await page.setViewportSize({width:w,height});
+  assert.equal(await page.locator('body > footer').isVisible(),w>820,label+': footer at '+w);
+  assert.equal(await page.locator('.local-badge').isVisible(),w>820,label+': badge at '+w);
+  assert.equal(await page.locator('#originalDrop .drop-zone-title').isVisible(),w>cfg.bp,label+': drop target at '+w);
+}
 await page.evaluate(()=>scrollTo({left:0,top:0,behavior:'instant'}));await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+': page width');if(cfg.nav&&width<=cfg.bp)await bounds(page.locator(cfg.nav),width,height,label);
 await auditHeader(page, label);
@@ -104,6 +109,13 @@ await auditHeader(page, label);
         }
         const renderer=licenses.last();
         assert.ok((await renderer.innerText()).includes(metadata.dependencies[0].version));
+        assert.equal(await details.locator('pre').count(),2,'one copy of each original license');
+        assert.equal(await renderer.locator('#rendererProject').innerText(),metadata.dependencies[0].homepage);
+        assert.equal(await renderer.locator('[data-i18n=rendererProject]').innerText(),language==='ja'?'ライブラリの配布元':'Library source');
+        const original=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').trim();
+        assert.equal(await details.locator('#appLicenseText').textContent(),original('LICENSE'));
+        assert.equal(await renderer.locator('#rendererLicenseText').textContent(),original(require('../src/app-info.json').bundled[0].file));
+        assert.doesNotMatch(await details.innerText(),/# Third-party notices|### Local compatibility patch/);
         assert.ok(await renderer.locator('#rendererLicenseText').isVisible());
         const last=await renderer.locator('#rendererLicenseText').evaluate(el=>{
           el.scrollIntoView({block:'end'});

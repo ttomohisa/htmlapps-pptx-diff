@@ -59,7 +59,7 @@ The builder uses Windows PowerShell and `tar.exe`; Node.js, Python, and a local 
 1. Under **Original**, choose the earlier .pptx file. On desktop you can also drop it into that area.
 2. Under **Revised**, choose the newer .pptx file. Use the arrows between the files to swap them.
 3. Select **Compare slides**.
-4. Use the pager below **Visual compare** to step through slides. Select the position (for example, **2 / 12**) to jump by a slide number in either file.
+4. Use the pager below the preview to step through slides. Select the position (for example, **2 / 12**) to jump by a slide number in either file.
 5. Review the matched slide list. Slides can be marked Unchanged, Changed, Added, Removed, Moved, or Review.
 6. Expand **View changes** for text, number, object, image, layout, formatting, and speaker-note differences. Select a row or use Show in preview to return to that slide.
 7. Switch between **Side by side**, **Overlay**, **Split**, and **Blink**. Difference markers can be hidden without re-rendering the slide.
@@ -72,7 +72,7 @@ Open **? → How to use & notes → About this app** for the version, UTC build 
 
 Use **First / Previous / Next / Last** directly below the preview to move through the currently filtered comparison rows. In Side by side mode the pager and viewport retain their positions when one slide is missing or the number of detected changes varies. First and Last jump to the visible boundaries, including added and removed slides. Navigation retains open change details and avoids jumping the page. To enter a number, select the position, choose a presentation, and enter a slide number from that file. If the slide is hidden, clear the current filter and try again.
 
-The separate previous/next change controls step through the currently selected slide's differences. Notes and changes without positional data cannot be outlined on a slide. On phones, switch between the **Slide list** and **Preview** tabs.
+The arrows below the pager step through changes on the current slide. The first change is selected when you open a slide. **Show in preview** takes you directly to the change you chose. Notes and changes without positional data cannot be outlined on a slide. On phones, switch between the **Slide list** and **Preview** tabs.
 
 Semantic Diff is the source of truth for detected changes. The visual renderer is used to confirm how those changes look on the slide.
 
@@ -84,7 +84,7 @@ Replacing or swapping files, comparing again, or changing geometry tolerance can
 
 The summary and previews cover only the exported slides. Uncheck **Include speaker note changes** to leave out note text and note-change counts. A slide changed only in its notes is then marked Unchanged unless it was moved or requires review. The comparison on screen is unaffected.
 
-The report does not embed the original PPTX files. It still includes text and images from the slides, even when notes are excluded. Review it before sharing.
+The report contains static slide images and text, including text alternatives for the previews. Links within the slides are inactive. The report does not embed the original PPTX files. Even when notes are excluded, review the slide content before sharing.
 
 When `CompressionStream` is available, the report is gzip-compressed into a self-extracting HTML file. Opening that file uses `DecompressionStream` locally and does not require a network request.
 
@@ -168,7 +168,7 @@ PPTX ZIP parsing, slide matching, Semantic Diff, filtering, and report generatio
 
 ## Release status
 
-**Source version: v1.1.1.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
+**Source version: v1.1.2.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
 
 When a pull request is merged into `main` and `app.config.json` contains an unpublished stable Semantic Version, the `deploy-pages.yml` workflow builds and verifies the two standalone HTML files, then creates the matching `vX.Y.Z` Git tag and publishes a GitHub Release. Direct pushes and manual workflow runs do not publish releases. Existing tags and releases are never overwritten; a further release requires a version bump.
 
@@ -188,6 +188,6 @@ Licensed under the [MIT License](LICENSE).
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.1.1
+## v1.1.2
 
-Use the label color at full opacity for slide counts in the comparison filters.
+Reports use static previews. Change navigation starts at the first change, zero-result filters remain readable, and Help shows each license once.

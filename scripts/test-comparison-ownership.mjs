@@ -37,11 +37,12 @@ function setup() {
     renderSlide(presentation,rendererSlide,options){
       const key=`${presentation.name}:${rendererSlide.title}`, gate=snapshotGates.get(key), cache=options.mediaUrlCache;
       cache.set(key,`blob:snapshot-${++serial}`);
-      const handle={element:{style:{width:'960px',height:'540px'},cloneNode:()=>({outerHTML:`<span>snapshot:${key}</span>`})},ready:gate?.promise||Promise.resolve(),dispose(){this.disposed=true;}};
+      const handle={element:{style:{width:'960px',height:'540px'},cloneNode:()=>({xml:`<span>snapshot:${key}</span>`})},ready:gate?.promise||Promise.resolve(),dispose(){this.disposed=true;}};
       renderCalls.push({presentation,rendererSlide,cache,handle}); return handle;
     }
   };
   const context=vm.createContext({console:{warn(){},error(){}},Map,Set,Intl,Date,TextDecoder,Uint16Array,DOMException,Blob,Response,URL:{revokeObjectURL:url=>revoked.push(url)},setTimeout,clearTimeout,structuredClone,CompressionStream:undefined,
+    crypto, XMLSerializer:class { serializeToString(node){return node.xml;} },
     detectLanguage:()=> 'en', $:node, translations:{en:{reportTitle:'Comparison report'},ja:{reportTitle:'比較レポート'}},
     document:{querySelector:selector=>selector==='link[rel~="icon"]'?{href:'data:image/svg+xml,fake'}:node(selector),querySelectorAll:()=>[],createElement:()=>node(`element-${++serial}`),body:{append(){}}},
     t:key=>key,formatBytes:String,AppToast:{show:value=>toasts.push(value)},matchMedia:()=>({matches:true}),renderResults(){},renderMatching(){},renderVisualCompare(){},setReviewPane(){},renderSlotThumbnail(){},queueSlotThumbnail(){},releaseSlotThumbnail(){},stopSlotThumbnailView(){},clearMatchThumbnails(){},
@@ -134,9 +135,39 @@ test('image preview failure releases URLs created before the failed read',async(
   await assert.rejects(h.context.hydrateImagePreviews([{objects:[{type:'image',resource:{path:'first.png'}},{type:'image',resource:{path:'second.png'}}]}],{},()=>{}),/read failed/);assert.equal(created.length,1);assert.ok(h.revoked.includes(created[0]));
 });
 
+test('readable reports isolate renderer markup in images and escape the text alternative',async()=>{
+  const h=setup();await initial(h);
+  const xml='<div title="rendered"><span>Sample &amp; notes</span></div>';
+  const snapshots=new Map([['original:1',{width:960,height:540,xml,text:'Sample "A" & <B>'}]]);
+  const report=h.context.createReportHtml(snapshots,h.context.captureReportContext());
+  assert.match(report,/script-src 'none'/);
+  assert.doesNotMatch(report,/<script\b|<foreignObject\b|<div title="rendered">/i);
+  assert.match(report,/role="img" aria-label="Sample &quot;A&quot; &amp; &lt;B&gt;" viewBox="0 0 960 540"/);
+  const data=report.match(/<image [^>]*href="data:image\/svg\+xml;charset=utf-8,([^"]+)"/);
+  assert.ok(data);
+  assert.ok(decodeURIComponent(data[1]).includes(xml));
+  assert.match(report,/report-preview empty/,'missing preview still uses the local fallback');
+});
 test('compressed report wrapper and payload retain the captured language',async()=>{
   const h=setup();await initial(h);h.context.CompressionStream=CompressionStream;h.context.btoa=btoa;const gzip=h.context.gzipReportHtml,gate=deferred();let compressing=false;h.context.gzipReportHtml=async html=>{compressing=true;await gate.promise;return gzip(html);};const saving=h.node('#saveReportButton').click();await until(()=>compressing);h.state.language='ja';gate.resolve();await saving;
-  assert.equal(h.downloads.length,1);const wrapper=await h.downloads[0].blob.text();assert.ok(wrapper.includes('<html lang="en">'));const payload=wrapper.match(/<script id="payload" type="application\/octet-stream">([\s\S]*?)<\/script>/);assert.ok(payload);const report=zlib.gunzipSync(Buffer.from(payload[1],'base64')).toString();assert.ok(report.includes('<html lang="en">'));assert.ok(report.includes('<title>Comparison report</title>'));assert.ok(report.includes('snapshot:Original-A.pptx:Alpha'));assertReady(h);
+  assert.equal(h.downloads.length,1);
+  const wrapper=await h.downloads[0].blob.text();
+  assert.ok(wrapper.includes('<html lang="en">'));
+  const nonce=wrapper.match(/script-src 'nonce-([^']+)'/);
+  assert.ok(nonce && Buffer.from(nonce[1],'base64').length===16);
+  assert.ok(wrapper.includes(`<script nonce="${nonce[1]}">`));
+  assert.doesNotMatch(wrapper,/script-src 'unsafe-inline'/);
+  const next=h.context.createSelfExtractingReportHtml(new Uint8Array(),h.context.captureReportContext());
+  assert.ok(!next.includes(nonce[1]),'each export has its own loader nonce');
+  const payload=wrapper.match(/<script id="payload" type="application\/octet-stream">([\s\S]*?)<\/script>/);
+  assert.ok(payload);
+  const report=zlib.gunzipSync(Buffer.from(payload[1],'base64')).toString();
+  assert.ok(report.includes('<html lang="en">'));
+  assert.ok(report.includes('<title>Comparison report</title>'));
+  assert.ok(report.includes(encodeURIComponent('snapshot:Original-A.pptx:Alpha')));
+  assert.match(report,/script-src 'none'/);
+  assert.doesNotMatch(report,/<script\b/i);
+  assertReady(h);
 });
 test('replacement during media embedding retires report and releases its own cache',async()=>{
   const h=setup();await initial(h);const gate=deferred();let embedding=false;h.context.reportInlineBlobReferences=async()=>{embedding=true;await gate.promise;};const saving=h.node('#saveReportButton').click();await until(()=>embedding);const cache=h.renderCalls[0].cache,urls=[...cache.values()];h.context.acceptFile('original',file('Original-B'));gate.resolve();await saving;assert.equal(h.downloads.length,0);assert.equal(cache.size,0);assert.ok(urls.every(url=>h.revoked.includes(url)));assert.ok(h.renderCalls[0].handle.disposed);
@@ -153,8 +184,12 @@ test('source invalidation during image hydration releases earlier image URLs',as
 });
 
 for(const replacement of [true,false]) test(`late visual media cleanup ${replacement?'releases retired cache':'preserves current-source cache'}`,async()=>{
-  const h=setup();await initial(h);const gate=deferred();h.snapshotGates.set('Original-A.pptx:Alpha',gate);h.context.createHighlightOverlay=()=>({});h.context.requestAnimationFrame=()=>1;vm.runInContext(fn('hydrateHighFidelityPane'),h.context);
-  const rendering=h.context.hydrateHighFidelityPane({isConnected:true,replaceChildren(){}},'original',slide('Alpha'),[],h.state.visualRenderGeneration);await until(()=>h.renderCalls.length===1);const cache=h.renderCalls[0].cache;
+  const h=setup();await initial(h);const gate=deferred();h.snapshotGates.set('Original-A.pptx:Alpha',gate);h.context.requestAnimationFrame=()=>1;vm.runInContext(fn('hydrateHighFidelityPane'),h.context);
+  const overlay={},mount={isConnected:true,replaceChildren(frame,layer){this.layer=layer;}};
+  const rendering=h.context.hydrateHighFidelityPane(mount,'original',slide('Alpha'),overlay,h.state.visualRenderGeneration);
+  await until(()=>h.renderCalls.length===1);
+  assert.equal(mount.layer,overlay,'the existing highlight follows the rendered slide');
+  const cache=h.renderCalls[0].cache;
   if(replacement)h.context.acceptFile('original',file('Original-B'));else h.state.visualRenderGeneration++;
   // Mirrors the pinned renderer's non-abortable EMF toBlob callback.
   cache.set('late','blob:late-visual');gate.resolve();await rendering;
