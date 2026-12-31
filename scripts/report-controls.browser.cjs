@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path'), fs=require('node:fs'), os=require('node:os'), {pathToFileURL}=require('node:url'), {gunzipSync}=require('node:zlib');
 
 function revisionDeck(revised) {
-  const {makeZip,slideXml}=require('./first-slide.browser.cjs');
+  const {slideXml}=require('./first-slide.browser.cjs');
   const ns='http://schemas.openxmlformats.org/package/2006/relationships';
   const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const presentations={
@@ -32,6 +32,23 @@ function revisionDeck(revised) {
       parts['ppt/notesSlides/note'+key+'.xml']=slideXml(notes).replaceAll('p:sld','p:notes');
     }
   }
+  // Keep a small embedded picture and a link on the notes-only slide. The
+  // picture must survive export, while the link target must stay inactive.
+  parts['[Content_Types].xml']=parts['[Content_Types].xml'].replace('</Types>','<Default Extension="png" ContentType="image/png"/></Types>');
+  parts['ppt/media/orange.png']=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4P9MYAARmAczNu+uHAAAAAElFTkSuQmCC','base64');
+  const rels='ppt/slides/_rels/slideB.xml.rels';
+  parts[rels]=parts[rels].replace('</Relationships>',
+    '<Relationship Id="rIdPic" Type="'+rel+'/image" Target="../media/orange.png"/>'+
+    '<Relationship Id="rIdLink" Type="'+rel+'/hyperlink" Target="https://example.invalid/slides" TargetMode="External"/></Relationships>');
+  const slide='ppt/slides/slideB.xml';
+  parts[slide]=parts[slide].replace('<p:sld ','<p:sld xmlns:r="'+rel+'" ')
+    .replace('</a:rPr>','<a:hlinkClick r:id="rIdLink"/></a:rPr>')
+    .replace('</p:spTree>',`<p:pic>
+      <p:nvPicPr><p:cNvPr id="3" name="Orange"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>
+      <p:blipFill><a:blip r:embed="rIdPic"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>
+      <p:spPr><a:xfrm><a:off x="3657600" y="2514600"/><a:ext cx="1828800" cy="1828800"/></a:xfrm>
+      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+    </p:pic></p:spTree>`);
   return parts;
 }
 const htmlPayload=html=>{
@@ -39,7 +56,7 @@ const htmlPayload=html=>{
   return payload?gunzipSync(Buffer.from(payload[1],'base64')).toString('utf8'):html;
 };
 async function main(engine=require('playwright').chromium,opts={}) {
-  const {makeZip}=require('./first-slide.browser.cjs');
+  const {makeZip,screenshotPixel}=require('./first-slide.browser.cjs');
   const browser=await engine.launch(opts.launchOptions);
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'pptx-diff-report-'));
   const widths=opts.widths||[320,1360],langs=opts.langs||['ja','en'];
@@ -103,6 +120,16 @@ async function main(engine=require('playwright').chromium,opts={}) {
         assert.equal(await el('#matchList .match-row[aria-current=true]').getAttribute('data-pair-id'),pair);
         await el('#slideSearch').fill('Quarterly sales');
         await page.waitForFunction(()=>document.querySelectorAll('#matchList .match-row').length===1);
+        const position=el('#visualChangePosition');
+        assert.equal(await position.innerText(),'1 / 2');
+        assert.ok(await el('#visualChangePrev').isDisabled());
+        await el('#visualChangeNext').press('Enter');
+        assert.equal(await position.innerText(),'2 / 2');
+        assert.ok(await el('#visualChangeNext').isDisabled());
+        assert.equal(await el('#visualMarkerHost [aria-current=true]').getAttribute('data-visual-entry-id'),'notes-1');
+        await click('#visualChangePrev');
+        assert.equal(await position.innerText(),'1 / 2');
+        assert.equal(await el('#visualMarkerHost [aria-current=true]').getAttribute('data-visual-entry-id'),'text-1');
         const open=async()=>{await click('#saveReportButton');await el('#appConfirmDialog').waitFor();};
         const save=async(name)=>{
           await el('#reportFilename').fill(name);const [d]=await Promise.all([page.waitForEvent('download',{timeout:55000}),click('#appConfirmOk')]);
@@ -113,7 +140,10 @@ async function main(engine=require('playwright').chromium,opts={}) {
         await open();
         assert.equal(await el('#reportScope').inputValue(),'all');
         assert.equal(await el('#reportIncludeNotes').isChecked(),true);
-        await el('#reportScope').selectOption('visible');await el('#reportIncludeNotes').uncheck();
+        await el('#reportScope').selectOption('visible');
+        await el('#reportIncludeNotes').press('Space');
+        assert.ok(await el('#appConfirmDialog').isVisible(),'keyboard toggling notes keeps the report dialog open');
+        assert.equal(await el('#reportIncludeNotes').isChecked(),false);
         assert.ok(await el('#appConfirmOk').isEnabled());
         const filtered=await save('filtered-report');
         const html=htmlPayload(filtered.wrapper);
@@ -123,11 +153,42 @@ async function main(engine=require('playwright').chromium,opts={}) {
         assert.ok(!html.includes(lang==='ja'?'<span>発表者ノート</span>':'<span>Speaker notes</span>'),'the notes category is absent');
         assert.match(html,lang==='ja'?/発表者ノートの変更を含まない/:/Speaker note changes omitted/);
         assert.doesNotMatch(filtered.wrapper,/PRIVATE_(VISIBLE|UNCHANGED|REMOVED|ADDED)/);
-        assert.doesNotMatch(html.replace(/<[^>]*>/g,''),/PRIVATE_(VISIBLE|UNCHANGED|REMOVED|ADDED)|Customer delivery milestones/);
-        const report=await context.newPage(); await report.goto(pathToFileURL(filtered.filename).href);
-        await report.locator('details.slide').waitFor();assert.equal(await report.locator('details.slide').count(),1);
-        assert.doesNotMatch(await report.locator('body').innerText(),/PRIVATE_/);
-        await report.close();
+        assert.doesNotMatch(html,/PRIVATE_|Customer delivery milestones/);
+        const checkReport=async({filename,wrapper},label,hasPicture=false)=>{
+          assert.doesNotMatch(wrapper,/script-src 'unsafe-inline'/);
+          const report=await context.newPage();
+          report.on('pageerror',e=>errors.push(e.message));
+          report.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
+          await report.goto(pathToFileURL(filename).href);
+          await report.locator('details.slide').waitFor();
+          assert.equal(await report.locator('details.slide').count(),1);
+          assert.doesNotMatch(await report.locator('body').innerText(),/PRIVATE_/);
+          assert.match(await report.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/script-src 'none'/);
+          assert.equal(await report.locator('script,iframe,object,embed,a,foreignObject').count(),0);
+          const previews=report.locator('svg.report-preview.hf');
+          assert.equal(await previews.locator('image[href^="data:image/svg+xml"]').count(),2);
+          assert.equal(await previews.first().getAttribute('aria-label'),label);
+          const disclosure=report.locator('details.slide > summary');
+          await disclosure.click();
+          assert.equal(await previews.first().isVisible(),false);
+          await report.setViewportSize({width:width===320?1360:320,height});
+          await disclosure.click();
+          const box=await previews.first().boundingBox();
+          assert.ok(box.width>200&&Math.abs(box.width/box.height-4/3)<.01,'preview fits after resize');
+          const rgb=screenshotPixel(await previews.first().screenshot());
+          assert.ok(rgb[0]<100&&rgb[1]<160&&rgb[2]<165,'saved slide background is visible: '+rgb);
+          if(hasPicture){
+            // WebKit can paint nested PNGs a few frames after the SVG background.
+            const until=Date.now()+5000;
+            let center;
+            do {
+              center=screenshotPixel(await previews.first().screenshot(),.5,.5);
+            } while(center[0]<220 && Date.now()<until);
+            assert.ok(center[0]>220&&center[1]>120&&center[1]<190&&center[2]<90,'embedded picture is visible: '+center);
+          }
+          await report.close();
+        };
+        await checkReport(filtered,'Quarterly sales 120');
         await el('#slideSearch').fill('NO_MATCH_9352');
         await page.waitForFunction(()=>document.querySelectorAll('#matchList .match-row').length===0);
         assert.ok(await el('#visualNavPosition').isDisabled());
@@ -135,14 +196,21 @@ async function main(engine=require('playwright').chromium,opts={}) {
         assert.equal(await el('#reportScope').inputValue(),'all','all slides can still be saved');
         assert.equal(await el('#reportIncludeNotes').isChecked(),true,'each new report has the original defaults');
         await click('#appConfirmCancel');
+        await el('#saveReportButton').press('Enter');
+        await el('#appConfirmDialog').waitFor();
+        await page.keyboard.press('Escape');
+        await el('#appConfirmDialog').waitFor({state:'hidden'});
+        assert.ok(await el('#saveReportButton').evaluate(e=>e===document.activeElement),'Escape restores keyboard focus');
         await el('#slideSearch').fill('Customer delivery milestones');await page.waitForFunction(()=>document.querySelectorAll('#matchList .match-row').length===1);
         // With notes excluded, this note-only comparison becomes unchanged in
         // the report without changing the source comparison or its filters.
         await open();await el('#reportScope').selectOption('visible');await el('#reportIncludeNotes').uncheck();
         if(lang==='en')await page.evaluate(()=>Object.defineProperty(window,'CompressionStream',{value:undefined,configurable:true}));
         const noteOnly=await save('note-free-report');
+        if(lang==='en')assert.doesNotMatch(noteOnly.wrapper,/<script\b/i);
+        await checkReport(noteOnly,'Customer delivery milestones',true);
         const plain=htmlPayload(noteOnly.wrapper);
-        assert.doesNotMatch(plain.replace(/<[^>]*>/g,''),/PRIVATE_/);
+        assert.doesNotMatch(plain,/PRIVATE_|example\.invalid/);
         assert.match(plain,lang==='ja'?/<span class="slide-status">変更なし<\/span>/:/<span class="slide-status">Unchanged<\/span>/);
         await open();const withNotes=htmlPayload((await save('all-with-notes')).wrapper);
         const notesText=withNotes.replace(/<[^>]*>/g,'');

@@ -36,6 +36,7 @@ The confirmation shell is a viewport-bounded flex column only while open. Its he
 - Bottom-sheet presentation on smartphones
 - Safe-area aware
 - Cancel with `Esc`, the close button, or a backdrop tap
+- Keep the dialog open when a keyboard user toggles a checkbox inside it
 - Restores focus to the previous control
 - `tone: 'danger'` for destructive actions
 - Dependency-free and offline

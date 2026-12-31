@@ -182,6 +182,21 @@ async function main(){
         await page.locator('#resultSection').waitFor({state:'visible',timeout:30000});
         assert.ok(await page.locator('#visualCompare').isVisible(),'visual comparison is the first result even on mobile');
         assert.equal(await page.locator('#reviewPreviewTab').getAttribute('aria-selected'),'true');
+        assert.equal(await page.getByRole('tabpanel',{name:lang==='ja'?'見た目で比較':'Visual compare'}).count(),1);
+        assert.equal(await page.locator('#visualCompareTitle').evaluate(el=>el.offsetHeight),1,'heading is available only to assistive technology');
+        assert.equal(await page.locator('[data-i18n="visualCompareLead"]').count(),0);
+        const contrast=await page.locator('.diff-filter:disabled').evaluateAll(buttons=>{
+          const luminance=color=>{
+            const [r,g,b]=color.match(/\d+/g).slice(0,3).map(n=>n/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+            return .2126*r+.7152*g+.0722*b;
+          };
+          return buttons.map(button=>{
+            const style=getComputedStyle(button),count=getComputedStyle(button.querySelector('.diff-filter-count'));
+            const ratio=(luminance(style.backgroundColor)+.05)/(luminance(count.color)+.05);
+            return {ratio,opaque:style.opacity==='1'&&count.opacity==='1',sameColor:style.color===count.color};
+          });
+        });
+        assert.ok(contrast.length&&contrast.every(c=>c.opaque&&c.sameColor&&c.ratio>=4.5),'disabled count contrast '+JSON.stringify(contrast));
         assert.ok(await page.evaluate(()=>Boolean(document.querySelector('#reviewLayout').compareDocumentPosition(document.querySelector('#matchSummary'))&Node.DOCUMENT_POSITION_FOLLOWING)),'slide summary follows visual comparison');
         assert.ok(await page.evaluate(()=>Boolean(document.querySelector('#reviewLayout').compareDocumentPosition(document.querySelector('#semanticSummary'))&Node.DOCUMENT_POSITION_FOLLOWING)),'change breakdown follows visual comparison');
         if(width===1280){
@@ -452,23 +467,10 @@ async function main(){
         assert.equal(await page.locator('#visualOpacity').inputValue(),'80','opacity persists across modes');
         const changeControls=page.locator('#visualChangeControls');
         assert.equal(await changeControls.isVisible(),true,'change navigation is available');
-        const changePosition=page.locator('#visualChangePosition'),initialPosition=(await changePosition.innerText()).split(' / ').map(Number);
-        assert.ok(initialPosition.length===2&&initialPosition[1]>0,'change counter');
-        if(initialPosition[0]<initialPosition[1]){
-          await page.locator('#visualChangeNext').click();
-          assert.equal(await changePosition.innerText(),(initialPosition[0]+1)+' / '+initialPosition[1]);
-          if(initialPosition[0]>0){
-            await page.locator('#visualChangePrev').click();
-            assert.equal(await changePosition.innerText(),initialPosition.join(' / '));
-          }else{
-            assert.equal(await page.locator('#visualChangePrev').isDisabled(),true,'first change has no previous item');
-            if(initialPosition[1]>1){
-              await page.locator('#visualChangeNext').click();
-              await page.locator('#visualChangePrev').click();
-              assert.equal(await changePosition.innerText(),'1 / '+initialPosition[1]);
-            }
-          }
-        }else assert.equal(await page.locator('#visualChangeNext').isDisabled(),true);
+        assert.equal(await page.locator('#visualChangePosition').innerText(),'1 / 1');
+        assert.equal(await page.locator('#visualChangePrev').isDisabled(),true);
+        assert.equal(await page.locator('#visualChangeNext').isDisabled(),true);
+        await page.locator('#visualMarkerHost [aria-current=true]').waitFor();
         assert.equal(await page.locator('#visualCompare .visual-toolbar-main > .diff-toolbar-label').count(),0,'no redundant mode heading');
         assert.equal(await page.locator('#visualCompare .visual-zoom-toolbar > .diff-toolbar-label').count(),0,'no redundant zoom heading');
         const toggle=page.locator('#visualHighlightToggle');
@@ -544,5 +546,5 @@ async function main(){
     }
   }finally{await browser.close();}
 }
-module.exports={pptx,makeZip,slideXml};
+module.exports={pptx,makeZip,slideXml,screenshotPixel};
 if(require.main===module)main().then(()=>require('./report-controls.browser.cjs').main(chromium)).catch(error=>{console.error(error);process.exitCode=1;});

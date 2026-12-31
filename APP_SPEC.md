@@ -13,13 +13,13 @@
 - On wide screens, put a compact scrollable list to the left of the sticky preview for overlay/split/blink. In side-by-side mode let both slide previews use the full result width with the scrollable list below. On phones, use accessible list / preview tabs, with preview selected initially. Place the slide summary and change breakdown below the comparison view. Selecting a slide or a change opens its preview without rebuilding the comparison list.
 - Position the slide pager directly after the fixed-height side-by-side frame. Put variable-length change markers and their previous/next controls *below* the pager; missing slides use same-as-slide placeholders and do not change the frame height. Avoid on-screen high-fidelity/basic renderer status text.
 - Hide the intro sentence and local processing badge after either source PPTX is chosen, and style each Replace file button as an accessible text link without changing its picker action.
-- Provide previous/next controls for changes within the selected slide, preserving the existing change markers and giving a clear position indicator. Positionless entries still appear in the list but must not create invented coordinates.
+- Start at the first change on each newly selected slide, unless a specific change was requested. Show the one-based position and disable previous/next at the boundaries. Hide the controls for zero changes. Positionless entries still appear in the list but must not create invented coordinates.
 - In Overlay mode, allow 0–100% opacity of the top selected slide and preserve it across mode changes without recomputing the Semantic Diff.
 
 ## Selected-file thumbnails and compact introduction
 
 - Keep the app name in the header; omit the redundant hero title and use a short, practical introduction.
-- Hide the existing local-processing badge at phone widths (760px or narrower); keep it visible on desktop until a file is selected.
+- Hide the local-processing badge and informational footer at 820px or narrower. Above 820px, keep the badge visible until a file is selected. The file pickers and review tabs switch layouts at 760px, so 761–820px retains desktop drop targets without the badge or footer.
 - Use a PowerPoint slide-diff description rather than another local-processing claim in the header subtitle.
 - Keep the feature explanations in How to use & Notes, not in a separate feature-card section; do not mention the host site in Help privacy copy.
 - Present first-slide thumbnails when PPTX files are chosen (before Compare), using embedded resources only, preserving the local-only runtime contract.
@@ -30,7 +30,7 @@
 
 - Keep the app name and question-mark Help button in the header. Do not display a version badge there. Use a short lead and programmatically associate each picker and replacement button with its Original or Revised heading.
 - Above 760px, keep the drop zones visible. At 760px and below, omit the drop prompts and show two full-width native file-picker actions with a vertical swap icon. At 320 × 568 the initial Compare slides action must fit without scrolling.
-- Place the version and MIT License beside a separate GitHub link in the desktop footer. The footer follows the results and stays near the bottom on short pages. Hide this informational footer on phones.
+- Place the version and MIT License beside a separate GitHub link in the desktop footer. The footer follows the results and stays near the bottom on short pages.
 - End Help with a keyboard-accessible About this app disclosure on both phone and desktop. Use the app config version, actual manifest build time in UTC (not the current time), app license and renderer version. Include the MIT and embedded renderer license texts offline. Reopening Help starts at the instructions.
 - Comparison stays local. Explain that the report can be limited to currently visible slides and that speaker note changes can be omitted without removing visible slide content.
 
@@ -51,13 +51,14 @@
 - Convert the Added / Removed / Moved summary cells to accessible toggle buttons. They share the single active filter with semantic categories, combine with search and Changed slides only, and leave global summary counts unchanged. The existing All button clears the active status.
 - Make the preview pager position a button that opens a labeled source-slide jump dialog. Both sides of a matched pair lead to the same row. Accept full-width digits; keep current filters and selection on invalid or hidden targets. On mobile, status filtering opens the list and direct navigation stays with the preview.
 - Offer All slides and Visible slides in the report dialog. Capture visible row IDs with the comparison before confirmation. Show both counts; disable Visible slides when it would export zero rows. All slides and including note changes are the defaults on each opening.
+- Pressing Space on the speaker notes checkbox toggles it and keeps the dialog open. Escape and a click on the backdrop cancel the export. A keyboard user who cancels returns to the Save button.
 - Take snapshots and compute summary changes from the exported rows only. If Include speaker note changes is off, omit note diff content and note metrics. Recompute status without note changes while preserving matching results, move/review flags, and the live comparison. This is not a general redaction feature.
 - Keep report generation offline, including its plain HTML fallback. Verify both outputs using distinct synthetic note text, including added / removed notes and a note-only matched slide.
 
 ## 1. Product identity
 
 - **Name:** PPTX Diff
-- **Version:** v1.1.1
+- **Version:** v1.1.2
 - **Purpose:** Compare two `.pptx` files locally, match corresponding slides, review semantic and visual changes, compare speaker notes, and save a local high-fidelity HTML report.
 - **Primary users:** People reviewing revisions of business presentations.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`.
@@ -356,7 +357,8 @@ Current stable Chrome and Edge are primary. Firefox and Safari are best-effort. 
 - Add an independent **Changed slides only** toggle that keeps the existing category filter intact.
 - Export comparison results as a gzip-compressed self-extracting HTML report.
 - The report contains file names, comparison summary, semantic differences, speaker-note changes, and high-fidelity slide previews; it does not embed the source PPTX files.
-- Freeze the already-local high-fidelity renderer output into the report by inlining computed styles and converting local Blob media references to `data:` URLs. The report does not need `pptx-renderer` at viewing time.
+- Freeze each rendered slide as a self-contained image with computed styles, embedded media and a text alternative. Keep renderer markup out of the report DOM. The report needs no renderer or scripts for layout, resizing or disclosure controls.
+- Disallow scripts in the readable report. The compressed wrapper may execute only its own decompression script. Both formats must open offline, preserve slide aspect ratios, and keep links in slide previews inactive.
 - Make each slide/page section collapsible with native `<details>` / `<summary>`.
 - Show the template confirmation dialog before export and warn that the report can contain presentation text, images, and speaker notes.
 - Format layout values in user-facing units (cm / pt / degrees as appropriate), never raw PowerPoint EMU values.
@@ -444,11 +446,11 @@ Release automation: After an approved PR is manually merged into `main`, the exi
 ## Offline application information
 
 - Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
-- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and each original license once. Localize the renderer's purpose and attribution, keeping the developer Markdown in the source distribution. Keep the source address readable offline. A repository link opens only at the user's request.
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
 
-## v1.1.1 — Interaction requirements
+## Comparison filter contrast
 
-Use the label color at full opacity for slide counts in the comparison filters.
+Use the label color at full opacity for slide counts in the comparison filters, including disabled zero-result filters. Distinguish unavailable filters with a muted foreground and background while keeping text contrast at least 4.5:1.

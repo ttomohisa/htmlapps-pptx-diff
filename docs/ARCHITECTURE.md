@@ -41,7 +41,7 @@ The starter includes the canonical confirmation and toast APIs in the default so
 8. Calculate SHA-256 hashes for every original embedded asset.
 9. Optionally gzip each declared asset (`gzip` / `auto`), then Base64-encode the stored bytes exactly once.
 10. Embed the asset bundle JSON directly, avoiding a second Base64 wrapper around the whole bundle.
-11. Replace the three source placeholders exactly once.
+11. Expand the offline app information in Help. Insert the original `LICENSE` and each hash-checked bundled license into its localized disclosure. Keep `THIRD_PARTY_NOTICES.md` in the distribution for developers. Replace the build placeholders listed below.
 12. Write and verify `dist/index.html`.
 13. Gzip that HTML, embed it into a small ASCII-only native `DecompressionStream` loader, inherit the readable HTML favicon, and write `dist/index.self-extract.html`.
 14. Verify that the loader stays ASCII-only and embedded-only, the favicon matches the readable HTML, and the gzip payload restores byte-for-byte.
@@ -117,6 +117,8 @@ Keep source in one HTML while it remains understandable. When an app grows subst
 
 Report jobs snapshot comparison rows, the current filtered row IDs, filenames, language, and presentation references before confirmation. `guardReport` checks the job identity and source generation across confirmation, slide readiness, chart readiness, media embedding, compression, and download. Each report has independent media caches; it always releases its own handles/caches, while only the active job can update the report controls. Source/recomparison/tolerance changes retire the active job. The all-slides default ignores filters. For filtered export, only the captured visible IDs are in scope. The report projects that subset, with the requested note arrays and summary, before rendering snapshots. Display changes after capture and navigation do not mutate a pending report.
 
+For each preview, the exporter inlines computed styles and local media, converts chart canvases to PNGs and removes interactive content. It serializes the result into a data URL for an SVG image. The image boundary keeps renderer markup outside the report DOM. An outer SVG scales the entire preview with its text, including in WebKit. Native disclosure controls and the SVG view box keep the readable report usable with `script-src 'none'`. A fresh nonce permits the compressed wrapper's decompression script.
+
 The default builder refreshes the tracked `pptx-diff.html` alias. Repository checks execute the same ownership regressions against source, readable release, root alias, and the locally inflated self-extract release. Custom output builds do not update the root alias.
 
 ## Automated GitHub Release after merge
@@ -128,5 +130,7 @@ The release gate reads stable Semantic Versioning from `app.config.json`, skips 
 `.github/workflows/build-standalone.yml` also dry-runs the release package generator on PRs, but never publishes a tag or release.
 
 ## Visible comparison navigation
+
+Change IDs are scoped to a slide pair. When a filter selects a new pair, the app discards the previous change ID. The first change becomes current unless the user requested a specific entry. The counter, disabled arrows and marker's `aria-current` describe the same selection.
 
 The status summary and semantic category buttons share `state.diffFilter`, while search and Changed slides only remain independent conditions. The preview position opens a source-slide lookup through the visible matched rows; it calls `selectVisualPair` rather than rematching. First / Last derive their targets from `visibleVisualRows` and reuse `selectVisualPair`, so category and changed-only filters define the navigation order. Repeated activation at the current boundary is a no-op. Initial row rendering and `syncMatchSelection` keep `aria-current` aligned with the existing visual selection, without replacing result nodes during navigation. Boundary navigation and report ownership regressions run against every release variant. Browser tests also exercise source slide number lookup, status filters and the contents of filtered and note-free exports.

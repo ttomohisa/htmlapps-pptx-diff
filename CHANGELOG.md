@@ -1,12 +1,17 @@
 # Changelog
 
+## 1.1.2
+
+- Keep slide previews in saved reports separate from the report document as static images. Only the compressed file's loader requires a script.
+- Keep the save dialog open when toggling speaker note changes with the keyboard and restore focus to Save on cancellation.
+- Start change navigation at the first change on a slide and keep the selected marker in sync with the counter.
+- Improve contrast for disabled filters and simplify the preview heading while retaining its accessible name.
+- Show each license once in Help alongside localized attribution. Correct the Japanese documentation for filtered reports.
+
 ## 1.1.1 - 2026-12-26
 
 - Use the label color at full opacity for slide counts in the comparison filters.
-
-## Unreleased
-
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Make the source address and build details available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.
 
 ## 1.1.0
@@ -19,7 +24,7 @@
 - Simplify the Japanese and English file selection screen. Keep desktop drop targets and give phone users two labeled pickers with the Compare action in view.
 - Move the version out of the header. Add offline app and renderer licenses with the UTC build time at the end of Help, plus a desktop-only footer with the version, MIT License and GitHub link.
 - Use singular English labels for one slide or change in search results, filters and summaries.
-- Clarify that HTML reports include slides hidden by filters. Preserve comparison and report generation behavior.
+- Explain that the default All slides option includes slides hidden by filters.
 
 ## 1.0.5 - 2026-11-22
 

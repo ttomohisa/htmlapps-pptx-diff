@@ -65,9 +65,11 @@ function setup(rows = [row(10), row(30), row(70)]) {
     semanticDetails(){const n=makeNode('details');n.open=true;return n;},
     disposeVisualRenderHandles(){state.visualRenderGeneration++;previewRenders++;}, changedObjectsForRow:()=>({original:[],revised:[]}),
     createVisualMarkerBar:()=>makeNode(), createVisualPane:()=>makeNode(), renderVisualDiffPanel(){}, requestAnimationFrame(){},
-    clearMatchThumbnails(){}, observeMatchThumbnails(){}, applyVisualZoom(){}, lockVisualViewport(){}, setReviewPane(){}, syncVisualChangeNavigation(){},
+    clearMatchThumbnails(){}, observeMatchThumbnails(){}, applyVisualZoom(){}, lockVisualViewport(){}, setReviewPane(){},
+    CSS:{escape:String}, window:{setTimeout(){}}, AppToast:{show(){}},
   });
   const names=['t','applyLanguage','rowMatchesFilter','selectedVisualRow','visibleVisualRows','visualRowIndex','syncMatchSelection','selectVisualPair','navigateVisual','navigateVisualBoundary','renderMatching','renderVisualCompare','compareModeNote'];
+  names.push('visualDiffEntries','syncVisualChangeNavigation','moveVisualChange','focusVisualEntry','clearVisualTargetFocus');
   const navigationListeners=source.split('\n').filter(line=>/^      \$\('#visual(?:First|Prev|Next|Last)Button'\)\.addEventListener\('click'/.test(line)).join('\n');
   vm.runInContext(translationCode+'\n'+names.map(fn).join('\n')+'\n'+navigationListeners,context);
   const render=()=>context.renderMatching(state.matching), renderedRows=()=>get('#matchList').children;
@@ -133,6 +135,47 @@ for (const category of ['text','number','object','image','layout','formatting','
   const changed=id=>{const r=row(id,{semanticChanged:true});r.semantic[`${category}Changes`]=[{}];return r;};
   const h=setup([row(1),changed(11),row(2),changed(22),row(3)]);h.state.diffFilter=category;h.state.changedOnly=true;h.render();
   assertCurrent(h,11);h.click('visualLastButton');assertCurrent(h,22);assert.equal(h.get('#visualNavPosition').textContent,'2 / 2');h.click('visualFirstButton');assertCurrent(h,11);
+});
+test('a single change is selected on entry and neither arrow can move past it',()=>{
+  const one=row(1);
+  one.semantic.notesChanges.push({});
+  const h=setup([one,row(2)]);
+  h.render();
+  assert.equal(h.get('#visualChangePosition').textContent,'1 / 1');
+  assert.equal(h.state.focusedEntryId,'notes-1');
+  assert.equal(h.get('#visualChangePrev').disabled,true);
+  assert.equal(h.get('#visualChangeNext').disabled,true);
+  h.click('visualNextButton');
+  assert.equal(h.get('#visualChangeControls').hidden,true);
+  assert.equal(h.state.focusedEntryId,null);
+  h.click('visualPrevButton');
+  assert.equal(h.get('#visualChangePosition').textContent,'1 / 1');
+});
+test('the change counter follows navigation, explicit targets and filter-driven slide selection',()=>{
+  const a=row(10), b=row(20);
+  for(const slide of [a,b]) slide.semantic.textChanges.push({},{});
+  b.semantic.notesChanges.push({});
+  const h=setup([a,b]);
+  h.render();
+  const position=()=>h.get('#visualChangePosition').textContent;
+  assert.equal(position(),'1 / 2');
+  h.context.moveVisualChange(1);
+  assert.equal(position(),'2 / 2');
+  assert.equal(h.get('#visualChangeNext').disabled,true);
+  h.context.moveVisualChange(-1);
+  assert.equal(position(),'1 / 2');
+  h.context.selectVisualPair(10,'text-2');
+  assert.equal(position(),'2 / 2');
+  h.state.diffFilter='notes';
+  h.render();
+  assertCurrent(h,20);
+  assert.equal(position(),'1 / 3','same change ID on another slide must not inherit focus');
+  h.context.selectVisualPair(20,'notes-1');
+  assert.equal(position(),'3 / 3');
+  b.semantic.notesChanges=[];
+  h.state.diffFilter='all';
+  h.render();
+  assert.equal(position(),'1 / 2','retired change ID falls back to the first change');
 });
 test('filter fallback replaces the current marker; clearing the filter restores valid boundaries',()=>{
   const changed=row(30,{semanticChanged:true});changed.semantic.numberChanges=[{}];const h=setup([row(10),changed,row(70)]);h.render();h.context.selectVisualPair(70);
