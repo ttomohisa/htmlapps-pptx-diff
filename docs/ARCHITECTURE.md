@@ -127,7 +127,7 @@ The default builder refreshes the tracked `pptx-diff.html` alias. Repository che
 
 The release gate checks stable Semantic Versioning, source revision, build time, manifests, ZIP content and checksums. The deployment step distinguishes a confirmed disabled Pages site from API failures, uses an attempt-qualified Pages artifact, and verifies the actual served HTML and manifests before Release publication. Release creation checks that main has not advanced, uses a draft, and verifies every uploaded asset before making it public. If an earlier draft or public Release exists, its identity and existing asset digests must match. Full retries restore the original publication artifact; failed-job retries keep its ID. If it expired, bump the version rather than rebuild the same release. Previously published tags and assets are never overwritten.
 
-`.github/workflows/build-standalone.yml` also dry-runs the release package generator on PRs, but never publishes a tag or release.
+`.github/workflows/build-standalone.yml` builds the same site/release artifact on Windows, uploads it, and downloads it by ID in an Ubuntu job. The Linux job runs the production verifier and compares the producer digest, without publishing a tag or release. The ZIP creator uses platform-independent string ordering and the verifier checks unique membership, CRC and exact file contents rather than platform-dependent list order.
 
 ## Visible comparison navigation
 

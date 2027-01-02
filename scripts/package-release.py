@@ -86,6 +86,23 @@ def changelog_section(version: str, commit: str) -> str:
     return body
 
 
+def canonical_paths(paths):
+    # Path ordering on Windows is case-insensitive, but POSIX ordering is not.
+    # Compare slash-separated *strings* to choose a platform-independent order.
+    return sorted(paths, key=lambda path: path.as_posix())
+
+
+def verify_distribution_zip(archive, entries):
+    with ZipFile(required(archive)) as zipped:
+        names = zipped.namelist()
+        # ZIP member order does not affect the delivered contents. Accept
+        # equivalent cross-platform archives; reject even an identical duplicate.
+        require(len(names) == len(entries) and set(names) == set(entries) and
+                zipped.testzip() is None and
+                all(zipped.read(name) == content for name, content in entries.items()),
+                "Distribution ZIP does not match the exact site and source files")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=str(ROOT / "release-assets"))
@@ -132,7 +149,7 @@ def main() -> None:
         ("assets/screenshot.png", ROOT / "assets" / "screenshot.png"),
         ("assets/screenshot-en.png", ROOT / "assets" / "screenshot-en.png"),
     ]
-    for file in sorted((ROOT / "licenses" / "bundled").iterdir()):
+    for file in canonical_paths((ROOT / "licenses" / "bundled").iterdir()):
         if file.is_file():
             zip_inputs.append((file.relative_to(ROOT).as_posix(), file))
     entries = {name: site[name] for name in SITE_FILES if name != ".nojekyll"}
@@ -149,10 +166,7 @@ def main() -> None:
                 entry.compress_type = ZIP_DEFLATED
                 entry.external_attr = 0o644 << 16
                 zipped.writestr(entry, content, compress_type=ZIP_DEFLATED, compresslevel=9)
-    with ZipFile(required(archive)) as zipped:
-        require(zipped.namelist() == list(entries) and zipped.testzip() is None and
-                all(zipped.read(name) == content for name, content in entries.items()),
-                "Distribution ZIP does not match the exact site and source files")
+    verify_distribution_zip(archive, entries)
     for filename, content in download_files.items():
         require(required(output / filename).read_bytes() == content, "Release HTML differs from Pages build")
 

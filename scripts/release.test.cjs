@@ -37,6 +37,16 @@ test('one immutable build is deployed and published; PRs and manual runs cannot 
   const pr = read('.github/workflows/build-standalone.yml');
   assert.doesNotMatch(pr, /contents: write|secrets\.|pull_request_target/);
   assert.match(pr, /scripts\/package-release\.py[^\n]+--verify/);
+  assert.match(pr, /artifact: \$\{\{ steps\.upload-publication\.outputs\.artifact-id \}\}/);
+  assert.match(pr, /path: publication\//);
+  assert.match(pr, /verify-publication:[\s\S]*?needs: build[\s\S]*?runs-on: ubuntu-latest/);
+  assert.match(pr, /artifact-ids: \$\{\{ needs\.build\.outputs\.artifact \}\}/);
+  const consumer = pr.slice(pr.indexOf('  verify-publication:'));
+  assert.match(consumer,/scripts\/package-release\.py --commit "\$GITHUB_SHA" --validated publication\/site --output publication\/release --run-id "\$GITHUB_RUN_ID" --verify/);
+  assert.match(consumer,/needs\.build\.outputs\.digest/);
+  assert.match(consumer,/steps\.checked\.outputs\.digest/);
+  assert.match(consumer,/python scripts\/test-package-release\.py/);
+  assert.doesNotMatch(consumer,/pages: write|contents: write|id-token: write|actions\/deploy-pages/);
   for (const workflow of [pr, yml]) {
     assert.match(workflow, /scripts\/check-repository\.ps1/);
     assert.match(workflow, /node scripts\/release-intent\.cjs/);

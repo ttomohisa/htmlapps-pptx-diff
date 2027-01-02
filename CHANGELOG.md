@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4
+
+- Fix the cross-platform release ZIP comparison so Windows and Linux agree on exact file membership and contents regardless of member order. Keep checksum and CRC validation, rejecting any missing, duplicate, extra or changed file.
+- Add a real Windows-to-Linux PR artifact verification job using the same verification command and digest checks as production publication. No app features or dependencies changed.
+
 ## 1.1.3
 
 - Update the offline PPTX renderer from 1.2.4 to 1.4.0. Use its native paragraph color handling, block external media on every rendering path, and include its bundled notices in Help and the release ZIP.
