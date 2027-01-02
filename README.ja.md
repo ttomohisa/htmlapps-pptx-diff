@@ -174,11 +174,11 @@ PPTX ZIP解析、スライド対応付け、Semantic Diff、フィルター、�
 
 ## リリース状況
 
-**このソースのバージョン：v1.1.3。** 公開済みの最新版は [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) から確認できます。
+**このソースのバージョン：v1.1.4。** 公開済みの最新版は [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) から確認できます。
 
 Pull Requestを `main` にマージし、`app.config.json` のバージョンが未公開の正式なSemantic Versioning形式であれば、`deploy-pages.yml` が単一HTMLをビルド・検証した後、`vX.Y.Z` のGitタグとGitHub Releaseを自動作成します。直接pushした場合や手動ワークフロー実行ではリリースしません。公開済みのタグ・Releaseは上書きしないため、次のリリースにはバージョン更新が必要です。
 
-Releaseには通常版HTML・自己展開版HTML・READMEやライセンス情報を含むZIP・`SHA256SUMS.txt` を添付します。配布物は `main` の検証済みビルド成果物から作成し、PRのビルドでもリリース用ZIPとチェックサムを事前検証します。公開に失敗した場合は、検証済み成果物が保持されている間に元のpushワークフローを再実行します。失敗ジョブのみでも全ジョブでも同じ成果物を使います。Pagesが未設定だった場合は有効にして元の全ジョブを再実行してください。成果物が期限切れになった場合は、同バージョンの別ビルドで上書きせず、バージョンを上げます。PagesのAPIエラーは未設定と区別し、古いmainのコミットも公開しません。PRのマージは手動のままです。
+Releaseには通常版HTML・自己展開版HTML・READMEやライセンス情報を含むZIP・`SHA256SUMS.txt` を添付します。配布物は `main` の検証済みビルド成果物から作成し、PRの検証でもWindowsで配布物を作成し、アップロードした同じ成果物をLinuxで取得して本番と同じ検証処理・ダイジェスト照合を行います。公開に失敗した場合は、検証済み成果物が保持されている間に元のpushワークフローを再実行します。失敗ジョブのみでも全ジョブでも同じ成果物を使います。Pagesが未設定だった場合は有効にして元の全ジョブを再実行してください。成果物が期限切れになった場合は、同バージョンの別ビルドで上書きせず、バージョンを上げます。PagesのAPIエラーは未設定と区別し、古いmainのコミットも公開しません。PRのマージは手動のままです。
 
 ## コントリビューション
 

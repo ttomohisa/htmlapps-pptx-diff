@@ -170,11 +170,11 @@ PPTX ZIP parsing, slide matching, Semantic Diff, filtering, and report generatio
 
 ## Release status
 
-**Source version: v1.1.3.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
+**Source version: v1.1.4.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
 
 When a pull request is merged into `main` and `app.config.json` contains an unpublished stable Semantic Version, the `deploy-pages.yml` workflow builds and verifies the two standalone HTML files, then creates the matching `vX.Y.Z` Git tag and publishes a GitHub Release. Direct pushes and manual workflow runs do not publish releases. Existing tags and releases are never overwritten; a further release requires a version bump.
 
-Each release includes readable and self-extracting standalone HTML, a distribution ZIP with documentation and license notices, and `SHA256SUMS.txt`. Release downloads are made from the exact successful `main` build artifact; the Windows PR validation workflow also performs a dry-run of the release packaging. If publication fails, retry the original push workflow while its verified artifact is retained. A failed deploy or release job can reuse the same bytes; re-running all jobs reuses the original artifact. If Pages was disabled, enable it and re-run all jobs of that original workflow. If the retained artifact expired before recovery, bump the version rather than regenerating a different same-version release. An indeterminate Pages API result fails instead of being treated as disabled, and stale main revisions do not publish. Merging PRs is always manual.
+Each release includes readable and self-extracting standalone HTML, a distribution ZIP with documentation and license notices, and `SHA256SUMS.txt`. Release downloads are made from the exact successful `main` build artifact; PR validation packages the release on Windows and then verifies that same uploaded artifact on Linux, using the production verification command and comparing its digest. If publication fails, retry the original push workflow while its verified artifact is retained. A failed deploy or release job can reuse the same bytes; re-running all jobs reuses the original artifact. If Pages was disabled, enable it and re-run all jobs of that original workflow. If the retained artifact expired before recovery, bump the version rather than regenerating a different same-version release. An indeterminate Pages API result fails instead of being treated as disabled, and stale main revisions do not publish. Merging PRs is always manual.
 
 ## Contributing
 
