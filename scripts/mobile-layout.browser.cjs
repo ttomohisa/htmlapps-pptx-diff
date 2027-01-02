@@ -101,7 +101,7 @@ await auditHeader(page, label);
         const licenses=details.locator('.license-details');
         assert.equal(await licenses.count(),2);
         for(const license of await licenses.all()){
-          await license.locator('summary').focus();
+          await license.locator(':scope > summary').focus();
           await page.keyboard.press('Space');
           assert.ok(await license.evaluate(e=>e.open));
           await body.evaluate(e=>{e.scrollTop=e.scrollHeight;});
@@ -109,13 +109,15 @@ await auditHeader(page, label);
         }
         const renderer=licenses.last();
         assert.ok((await renderer.innerText()).includes(metadata.dependencies[0].version));
-        assert.equal(await details.locator('pre').count(),2,'one copy of each original license');
+        assert.equal(await details.locator('pre').count(),5,'one copy of each original license');
         assert.equal(await renderer.locator('#rendererProject').innerText(),metadata.dependencies[0].homepage);
         assert.equal(await renderer.locator('[data-i18n=rendererProject]').innerText(),language==='ja'?'ライブラリの配布元':'Library source');
         const original=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').trim();
         assert.equal(await details.locator('#appLicenseText').textContent(),original('LICENSE'));
         assert.equal(await renderer.locator('#rendererLicenseText').textContent(),original(require('../src/app-info.json').bundled[0].file));
         assert.doesNotMatch(await details.innerText(),/# Third-party notices|### Local compatibility patch/);
+        for(const [index,id] of ['mplLicenseText','ecmaNoticeText','rendererNoticesText'].entries())
+          assert.equal(await renderer.locator('#'+id).textContent(),original(require('../src/app-info.json').bundled[index+1].file));
         assert.ok(await renderer.locator('#rendererLicenseText').isVisible());
         const last=await renderer.locator('#rendererLicenseText').evaluate(el=>{
           el.scrollIntoView({block:'end'});
@@ -134,7 +136,7 @@ await auditHeader(page, label);
         for(const item of ['.dialog-header','.dialog-header h2','#closeHelpButton']){
           await bounds(page.locator('#helpDialog '+item),width,height,label);
         }
-        for(const license of (await licenses.all()).reverse())await license.locator('summary').click();
+        for(const license of (await licenses.all()).reverse())await license.locator(':scope > summary').click();
         await body.evaluate(e=>{e.scrollTop=e.scrollHeight;});
 if(file==='dist/index.html'&&[1360,320].includes(width)){await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.screenshot({path:path.join(evidence,`${language}-${width}.png`)});}
 const box=await page.locator('#helpDialog').boundingBox(),point=[[1,1],[width-1,1],[1,height-1],[width-1,height-1]].find(([x,y])=>x<box.x||x>box.x+box.width||y<box.y||y>box.y+box.height);assert.ok(point,label+': genuine backdrop');const y=await page.evaluate(()=>scrollY);await page.mouse.move(...point);await page.mouse.wheel(0,400);await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>scrollY),y,label+': background locked');

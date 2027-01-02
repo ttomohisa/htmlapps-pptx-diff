@@ -65,7 +65,7 @@ expect(source.includes('<link rel="icon" href="${reportEscape(reportFaviconHref(
 // Embedded dependency contract.
 expect(depManifest.dependencies?.length === 1, 'unexpected release dependency count');
 expect(depManifest.dependencies[0].package === '@aiden0z/pptx-renderer', 'pptx renderer dependency is missing');
-expect(depManifest.dependencies[0].version === '1.2.4', 'pptx renderer must remain pinned at the reviewed 1.2.4');
+expect(depManifest.dependencies[0].version === '1.4.0', 'pptx renderer must remain pinned at the reviewed 1.4.0');
 
 // README structure follows the established PDF Organizer repository style.
 for (const [name, text] of [['README.md', readme], ['README.ja.md', readmeJa]]) {

@@ -19,6 +19,16 @@ on:
       - "scripts/verify-self-extract.ps1"
       - ".github/workflows/build-standalone.yml"
       - ".github/workflows/deploy-pages.yml"
+      - ".github/scripts/release.cjs"
+      - "README.md"
+      - "README.ja.md"
+      - "APP_SPEC.md"
+      - "CHANGELOG.md"
+      - "pptx-diff.html"
+      - "assets/**"
+      - "licenses/**"
+      - "LICENSE"
+      - "THIRD_PARTY_NOTICES.md"
 
 permissions:
   contents: read
@@ -30,6 +40,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Node.js for regression checks
         uses: actions/setup-node@v6
@@ -40,6 +53,13 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      - name: Require a version increase for distribution changes
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          RELEASE_BEFORE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/release-intent.cjs
 
       - name: Validate PowerShell syntax and encoding
         shell: powershell
@@ -52,8 +72,15 @@ jobs:
       - name: Package a dry-run GitHub Release from the verified build
         shell: pwsh
         run: |
-          python scripts/package-release.py --output "$env:RUNNER_TEMP/release-packaging-smoke" --commit "${{ github.event.pull_request.head.sha || github.sha }}" --run-id "${{ github.run_id }}"
+          $site = Join-Path $env:RUNNER_TEMP 'release-packaging-site'
+          New-Item -ItemType Directory -Force $site | Out-Null
+          foreach ($file in @('index.html','index.self-extract.html','dependency-manifest.json','self-extract-manifest.json','.nojekyll')) {
+            Copy-Item -LiteralPath "dist/$file" -Destination "$site/$file" -Force
+          }
+          python scripts/package-release.py --validated "$site" --output "$env:RUNNER_TEMP/release-packaging-smoke" --commit "$env:GITHUB_SHA" --run-id "${{ github.run_id }}"
           if ($LASTEXITCODE -ne 0) { throw "Release packaging validation failed." }
+          python scripts/package-release.py --validated "$site" --output "$env:RUNNER_TEMP/release-packaging-smoke" --commit "$env:GITHUB_SHA" --run-id "${{ github.run_id }}" --verify
+          if ($LASTEXITCODE -ne 0) { throw "Release package parity check failed." }
           Push-Location "$env:RUNNER_TEMP/release-packaging-smoke"
           try {
             python -c "import hashlib,pathlib; paths=[x for x in pathlib.Path('.').iterdir() if x.suffix == '.html' or x.suffix == '.zip']; assert len(paths)==3; expected=dict((l.split('  ',1)[1],l.split('  ',1)[0]) for l in pathlib.Path('SHA256SUMS.txt').read_text().splitlines()); assert all(hashlib.sha256(x.read_bytes()).hexdigest()==expected[x.name] for x in paths)"
@@ -63,12 +90,13 @@ jobs:
       - name: Upload standalone artifact
         uses: actions/upload-artifact@v7
         with:
-          name: standalone-html-${{ github.event.pull_request.head.sha || github.sha }}
+          name: standalone-html-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             dist/index.html
             dist/index.self-extract.html
             dist/dependency-manifest.json
             dist/self-extract-manifest.json
             dist/.nojekyll
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14

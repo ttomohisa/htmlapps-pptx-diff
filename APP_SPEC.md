@@ -58,7 +58,7 @@
 ## 1. Product identity
 
 - **Name:** PPTX Diff
-- **Version:** v1.1.2
+- **Version:** v1.1.3
 - **Purpose:** Compare two `.pptx` files locally, match corresponding slides, review semantic and visual changes, compare speaker notes, and save a local high-fidelity HTML report.
 - **Primary users:** People reviewing revisions of business presentations.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`.
@@ -104,18 +104,19 @@ Semantic Diff
 - Accept exactly two user-selected `.pptx` inputs: Original and Revised.
 - Support file picker and drag-and-drop.
 - Parse OOXML ZIP containers entirely in the browser.
-- Resolve slide order from `ppt/presentation.xml` relationships.
+- Resolve slide order from the main slide list in `ppt/presentation.xml`; section metadata is not a separate slide.
 - Extract slide title, text, object types, geometry, basic formatting, and embedded resource signatures.
 - Match corresponding slides without assuming equal slide numbers.
 - Classify slide states as unchanged, changed, added, removed, moved, or review.
 - Match text-bearing objects and general slide objects without relying on object order alone.
 - Detect changed, added, and removed text.
-- Extract number changes independently from general text changes.
+- Extract number changes independently from general text changes, preserving the distinction between currency symbols.
 - Detect added / removed non-image objects.
 - Detect added / removed / replaced images from embedded resource signatures.
 - Treat movement or resizing of unchanged image data as Layout Diff, not Image replacement.
-- Compare object X / Y / width / height / rotation.
-- Compare basic font family / font size / bold / italic / text color.
+- Compare object X / Y / width / height / rotation and horizontal/vertical mirroring.
+- Detect slide visibility, explicit picture-background data, and link target/action changes. Show link details as inert text.
+- Compare basic font family / font size / bold / italic / text color, including their distribution over retained text, and paragraph alignment. Preserve empty paragraphs in text comparisons.
 - Compare basic shape fill / line color / line width.
 - Resolve theme colors and theme fonts to concrete values where the slide theme can be resolved.
 - Allow tiny geometry differences to be ignored using a user-selectable tolerance.
@@ -130,7 +131,7 @@ Matching remains multi-stage.
 
 ### 5.1 Exact-content anchors
 
-Use normalized slide structure while ignoring volatile OOXML identifiers.
+Use normalized slide structure while ignoring volatile OOXML identifiers. For colliding exact-content anchors, use secondary evidence including notes, explicit formatting, visibility, and background; consider corroborated slide IDs before nearest-position pairing. Mark unresolved non-identical duplicates for Review.
 
 ### 5.2 Slide identity evidence
 
@@ -216,6 +217,8 @@ Matched objects are compared for:
 - width
 - height
 - rotation
+- horizontal and vertical mirroring
+- slide visibility
 
 Values are stored in OOXML units internally and shown in user-facing units:
 
@@ -248,7 +251,7 @@ Matched objects are compared for basic formatting:
 
 Formatting values are normalized before comparison where possible.
 
-For text containing multiple run styles, the app records a mixed-format state instead of pretending the entire object has one style.
+For text containing multiple run styles, the app records a mixed-format state and compares style ranges over corresponding text. Split runs with the same style do not create a new difference. Paragraph alignment is also compared.
 
 Detailed paragraph spacing, bullets, shadows, gradients, complex effects, masters, animations, SmartArt, and chart styling are not guaranteed in v0.5.0.
 
@@ -261,7 +264,7 @@ Image identity is based on the embedded resource signature, independently from o
 - Added image → Image added.
 - Removed image → Image removed.
 
-This avoids reporting a moved image as a replacement.
+This avoids reporting a moved image as a replacement. For an explicit picture background, the relationship is normalized to the embedded resource signature; image replacement is detected even if the relationship ID and filename are unchanged.
 
 ## 11. Unsupported detailed structures
 
@@ -324,7 +327,7 @@ Current stable Chrome and Edge are primary. Firefox and Safari are best-effort. 
 - Theme `accent1` and an equivalent direct RGB value compare equal when the theme resolves to that RGB.
 - Auto tolerance ignores a sub-threshold geometry shift and marks the slide unchanged when there are no other changes.
 - Strict tolerance surfaces the same small geometry shift.
-- Visual Compare keeps Original and Revised at the same slide geometry in Side by side, Overlay, Split, and Blink modes.
+- Visual Compare preserves each side’s slide aspect ratio. Overlay, Split and Blink align the widths and top edges, with the stack covering the greater height; never crop the longer slide to Original’s geometry. When reduced motion is requested, Blink offers an explicit manual Original/Revised switch. Keyboard selection on a narrow layout transfers focus from the hidden slide list to the active preview tab.
 - Split clips the revised layer without resizing it and provides an on-canvas draggable boundary.
 - Original / Revised labels do not overlap in layered modes.
 - Plain text boxes do not receive synthetic borders or fills when none are present in the PPTX.
@@ -357,7 +360,7 @@ Current stable Chrome and Edge are primary. Firefox and Safari are best-effort. 
 - Add an independent **Changed slides only** toggle that keeps the existing category filter intact.
 - Export comparison results as a gzip-compressed self-extracting HTML report.
 - The report contains file names, comparison summary, semantic differences, speaker-note changes, and high-fidelity slide previews; it does not embed the source PPTX files.
-- Freeze each rendered slide as a self-contained image with computed styles, embedded media and a text alternative. Keep renderer markup out of the report DOM. The report needs no renderer or scripts for layout, resizing or disclosure controls.
+- Freeze each rendered slide as a self-contained image with computed styles, embedded media and a text alternative. Share identical computed declarations within each static SVG image and keep differing values inline; preserve the full rendered extent and media. Object and image report entries retain the localized change description, names, types and resource details. Keep renderer markup out of the report DOM. The report needs no renderer or scripts for layout, resizing or disclosure controls.
 - Disallow scripts in the readable report. The compressed wrapper may execute only its own decompression script. Both formats must open offline, preserve slide aspect ratios, and keep links in slide previews inactive.
 - Make each slide/page section collapsible with native `<details>` / `<summary>`.
 - Show the template confirmation dialog before export and warn that the report can contain presentation text, images, and speaker notes.
@@ -375,14 +378,14 @@ Current stable Chrome and Edge are primary. Firefox and Safari are best-effort. 
 - Semantic changes for the selected slide are repeated immediately below the visual canvas.
 - Split comparison uses only the draggable boundary handle on the canvas. No duplicate range slider is shown.
 - Overlay comparison lets the user choose Original or Revised as the upper semi-transparent layer.
-- Visual rendering uses the same embedded `@aiden0z/pptx-renderer` 1.2.4 integration as Presentation Video Maker when available.
+- Visual rendering uses the embedded `@aiden0z/pptx-renderer` 1.4.0 browser module when available.
 - Semantic Diff remains the source of truth. The renderer is used for visual confirmation only.
 - If the high-fidelity renderer cannot initialize, the local structural renderer remains available as a fallback.
 
 
 ### Text color compatibility correction
 
-The pinned `@aiden0z/pptx-renderer` 1.2.4 browser module is patched in memory before import so paragraph/run colors resolved from `defRPr` are not incorrectly replaced by the shape-style `fontRef` color. This corrects cases such as explicit `#16624F` text rendering as theme `lt1` white.
+The renderer handles explicit paragraph/run colors before shape-level font references without rewriting its code. All render paths block external media and keep the optional PDF.js integration off.
 
 ### Visual change marker precision
 
@@ -419,7 +422,7 @@ Visual Compare deliberately avoids estimating the exact changed word position in
 
 ## 21. Release status
 
-Release automation: After an approved PR is manually merged into `main`, the existing Windows standalone build must pass before the versioned `vX.Y.Z` tag and GitHub Release are published. Publication is triggered by a `main` push only if its commit is associated with a merged PR and its stable `app.config.json` version has not been released. The artifact contains both validated HTML variants, a ZIP distribution, and SHA-256 checksums; tag/release names match the existing v1.0.4 convention. Duplicate releases and attempts to retag other commits are skipped. The owner still merges PRs manually.
+Release automation: After an approved PR is manually merged into `main`, the existing Windows standalone build must pass before the versioned `vX.Y.Z` tag and GitHub Release are published. Publication is triggered by a `main` push only if its commit is associated with a merged PR and its stable `app.config.json` version has not been released. The artifact contains both validated HTML variants, a ZIP distribution, and SHA-256 checksums; tag/release names match the existing v1.0.4 convention. Pages and Release share one immutable verified publication artifact; a version conflict or stale main commit fails. Full and failed-job retries reuse the original artifact until it expires. Only explicitly disabled Pages may skip, and when enabled, its published bytes must match before Release publication. Manual workflows validate only; no already-published release is overwritten. The owner still merges PRs manually.
 
 ## 21.1. Historical release notes
 

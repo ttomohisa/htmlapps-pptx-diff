@@ -46,7 +46,7 @@ function setup(rows = [row(10), row(30), row(70)]) {
       set className(value) { classes.clear();value.split(/\s+/).filter(Boolean).forEach(v=>classes.add(v)); },
       classList:{add(...cs) {cs.forEach(c=>classes.add(c));}, contains(c) {return classes.has(c);}, toggle(c,on) {on?classes.add(c):classes.delete(c);}},
       setAttribute(k,v) {attributes[k]=String(v);}, getAttribute(k) {return attributes[k]??null;}, removeAttribute(k) {delete attributes[k];},
-      append(...children) {this.children.push(...children);}, replaceChildren(...children) {this.children=children;},
+      contains(node) {return this===node||this.children.some(child=>child.contains?.(node));}, append(...children) {this.children.push(...children);}, replaceChildren(...children) {this.children=children;},
       addEventListener(type,handler) {events[type]=handler;}, focus() {document.activeElement=this;}
     };
   }
@@ -56,7 +56,7 @@ function setup(rows = [row(10), row(30), row(70)]) {
     node.dataset.i18nTitle=match[0].match(/data-i18n-title="([^"]+)"/)?.[1];
     node.dataset.i18nAriaLabel=match[0].match(/data-i18n-aria-label="([^"]+)"/)?.[1];
   }
-  const state = {language:'en', phase:'result', selectedPairId:null, diffFilter:'all', changedOnly:false, searchTerms:[], visualMode:'side', visualZoom:100, visualHighlights:true,
+  const state = {language:'en', phase:'result', reviewPane:'preview',visualBlinkSide:'revised', selectedPairId:null, diffFilter:'all', changedOnly:false, searchTerms:[], visualMode:'side', visualZoom:100, visualHighlights:true,
     rendererPresentations:{original:null,revised:null}, visualRenderGeneration:0,
     matching:{rows,summary:{unchanged:rows.length,changed:0,added:0,removed:0,moved:0,review:0}}};
   const context=vm.createContext({state, $:get, document, APP_CONFIG:{name:'PPTX Diff',nameJa:'PPTX Diff'}, formatNumber:String,
@@ -66,9 +66,9 @@ function setup(rows = [row(10), row(30), row(70)]) {
     disposeVisualRenderHandles(){state.visualRenderGeneration++;previewRenders++;}, changedObjectsForRow:()=>({original:[],revised:[]}),
     createVisualMarkerBar:()=>makeNode(), createVisualPane:()=>makeNode(), renderVisualDiffPanel(){}, requestAnimationFrame(){},
     clearMatchThumbnails(){}, observeMatchThumbnails(){}, applyVisualZoom(){}, lockVisualViewport(){}, setReviewPane(){},
-    CSS:{escape:String}, window:{setTimeout(){}}, AppToast:{show(){}},
+    CSS:{escape:String}, window:{setTimeout(){}}, AppToast:{show(){}}, matchMedia:()=>({matches:false}), reducedMotion:{matches:false},
   });
-  const names=['t','applyLanguage','rowMatchesFilter','selectedVisualRow','visibleVisualRows','visualRowIndex','syncMatchSelection','selectVisualPair','navigateVisual','navigateVisualBoundary','renderMatching','renderVisualCompare','compareModeNote'];
+  const names=['t','applyLanguage','rowMatchesFilter','selectedVisualRow','visibleVisualRows','visualRowIndex','syncMatchSelection','selectVisualPair','navigateVisual','navigateVisualBoundary','renderMatching','renderVisualCompare','compareModeNote','syncManualBlink'];
   names.push('visualDiffEntries','syncVisualChangeNavigation','moveVisualChange','focusVisualEntry','clearVisualTargetFocus');
   const navigationListeners=source.split('\n').filter(line=>/^      \$\('#visual(?:First|Prev|Next|Last)Button'\)\.addEventListener\('click'/.test(line)).join('\n');
   vm.runInContext(translationCode+'\n'+names.map(fn).join('\n')+'\n'+navigationListeners,context);

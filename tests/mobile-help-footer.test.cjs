@@ -27,7 +27,7 @@ test('final Help section includes version, generated UTC and both license texts'
   assert.match(help, /@aiden0z\/pptx-renderer/);
   assert.ok(help.includes('<!--BK:RENDERERLICENSE-->'));
   const built = read('pptx-diff.html').match(/<dialog id="helpDialog"[\s\S]+?<\/dialog>/)[0];
-  assert.equal((built.match(/<pre\b/g)||[]).length,2);
+  assert.equal((built.match(/<pre\b/g)||[]).length,5);
   assert.ok(built.includes(read('LICENSE').trim().replaceAll('"','&quot;')));
   assert.match(built, /Apache License[\s\S]+Version 2\.0, January 2004[\s\S]+END OF TERMS AND CONDITIONS/);
   assert.doesNotMatch(built, /# Third-party notices|<!--BK:/);

@@ -242,6 +242,8 @@ if ($LASTEXITCODE -ne 0) { throw "Header language regression checks failed." }
 if ($LASTEXITCODE -ne 0) { throw "Generated-release parity checks failed." }
 & node (Join-Path $Root "scripts/test-release-automation.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Automated release workflow contract checks failed." }
+& node --test (Join-Path $Root "scripts/release.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Release publication regression checks failed." }
 & node (Join-Path $Root "scripts/test-semantic-audit.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Semantic false-negative regression checks failed." }
 & node (Join-Path $Root "scripts/test-file-thumbnails.mjs")

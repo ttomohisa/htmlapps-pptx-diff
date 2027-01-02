@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.3
+
+- Update the offline PPTX renderer from 1.2.4 to 1.4.0. Use its native paragraph color handling, block external media on every rendering path, and include its bundled notices in Help and the release ZIP.
+- Update preview tooling to Playwright 1.66.1 and Wrangler 4.177.0. Correct the dependency sync script so it accepts a single selected dependency ID.
+- Read the presentation slide list without treating PowerPoint section metadata as slides, and match duplicated slides with notes/formatting evidence. Detect picture-background changes, mirroring, slide visibility, link target/action changes, mixed text style ranges, paragraph alignment, blank paragraphs, and currency-symbol changes.
+
+- Fit both slide aspect ratios when overlaying, splitting, or switching views. Add a manual switch for reduced-motion users and keep keyboard focus visible when a narrow-screen selection opens the preview.
+- Preserve localized object names, change types and image-resource details in exported reports. Reuse compact static previews where safe to reduce export time and expanded file size, while preserving chart and picture fidelity.
+- Distinguish a disabled Pages site from API errors. Validate version changes, reuse a single immutable build across Pages and Release, support retries with verified artifact identity, and prevent stale publication.
+
 ## 1.1.2
 
 - Keep slide previews in saved reports separate from the report document as static images. Only the compressed file's loader requires a script.

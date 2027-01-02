@@ -5,7 +5,7 @@ PPTX Diff embeds the following pinned runtime component in the generated standal
 ## PowerPoint renderer
 
 - Package: `@aiden0z/pptx-renderer`
-- Version: `1.2.4`
+- Version: `1.4.0`
 - License: Apache-2.0
 - Project: https://github.com/aiden0z/pptx-renderer
 - Purpose: local high-fidelity PPTX rendering for Visual Compare
@@ -14,9 +14,9 @@ The renderer is downloaded only by repository build tooling, hash-locked through
 
 PPTX Diff continues to use its own local OOXML parsing and Semantic Diff logic as the source of truth for change detection. The third-party renderer is used only for visual confirmation of slides. If the renderer cannot initialize, the application can fall back to its local structural preview.
 
-### Local compatibility patch
+### Bundled notices
 
-PPTX Diff applies a narrow in-memory compatibility patch to the embedded `@aiden0z/pptx-renderer` 1.2.4 browser module before importing it. The patch changes text-color precedence so a resolved paragraph/run color can override the shape-level `fontRef` color, matching PowerPoint behavior for files where color is declared in paragraph `defRPr`. The original pinned third-party asset remains hash-locked and embedded unchanged; the patch is application code and is applied only at runtime in memory.
+The renderer is used unmodified. Its distribution includes mtx-decompressor 1.4.2 (MPL-2.0) and generated ECMA-376 geometry data. The upstream notices and license texts are reproduced under [licenses/bundled](licenses/bundled/) and in the standalone app’s offline Help. The MPL-covered source is available at [mtx-decompressor v1.4.2](https://github.com/ChristopherVR/mtx-decompressor/tree/v1.4.2).
 
 ## Runtime behavior
 

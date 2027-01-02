@@ -112,19 +112,19 @@ function Get-ValidatedLockEntry([object]$Dependency) {
 
 $newEntries = @()
 foreach ($dependency in $dependencies) {
-  $id = [string]$dependency.id
-  $shouldSync = $syncAll -or $selectedIds.ContainsKey($id)
+  $depId = [string]$dependency.id
+  $shouldSync = $syncAll -or $selectedIds.ContainsKey($depId)
   if ($shouldSync) {
     $newEntries += Get-ValidatedLockEntry $dependency
     continue
   }
 
-  if (-not $existingById.ContainsKey($id)) {
-    throw "dependencies.lock.json has no entry for '$id'. Run .\\scripts\\sync-dependency-lock.ps1 -Id $id (or without -Id to sync all dependencies)."
+  if (-not $existingById.ContainsKey($depId)) {
+    throw "dependencies.lock.json has no entry for '$depId'. Run .\\scripts\\sync-dependency-lock.ps1 -Id $depId (or without -Id to sync all dependencies)."
   }
-  $existing = $existingById[$id]
+  $existing = $existingById[$depId]
   if ([string]$existing.package -ne [string]$dependency.package -or [string]$existing.version -ne [string]$dependency.version) {
-    throw "Lock entry for '$id' does not match dependencies.json. Sync that dependency before continuing."
+    throw "Lock entry for '$depId' does not match dependencies.json. Sync that dependency before continuing."
   }
   $newEntries += $existing
 }
