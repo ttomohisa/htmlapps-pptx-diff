@@ -5,14 +5,61 @@ This script is intentionally offline and uses only the Python standard library.
 It does not build or alter the browser application.
 """
 import argparse
+import base64
+import gzip
+import os
+import subprocess
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
-import shutil
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE_FILES = ("index.html", "index.self-extract.html", "dependency-manifest.json", "self-extract-manifest.json", ".nojekyll")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def git_file(commit, path):
+    return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=ROOT)
+
+
+def validate_site(config, commit, dist):
+    files = {name: required(dist / name).read_bytes() for name in SITE_FILES}
+    normal, compact = files["index.html"], files["index.self-extract.html"]
+    manifest = json.loads(files["dependency-manifest.json"])
+    wrap = json.loads(files["self-extract-manifest.json"])
+    version = config["version"]
+    require(manifest["app"]["version"] == version and manifest["app"]["slug"] == config["slug"],
+            "Dependency manifest app identity differs from the source")
+    manifest_match = re.findall(rb"const BUILD_MANIFEST = (\{[^\r\n]+\});", normal)
+    require(len(manifest_match) == 1 and json.loads(manifest_match[0]) == manifest,
+            "Embedded dependency manifest does not match the published manifest")
+    stamp = manifest["generatedAtUtc"]
+    require(isinstance(stamp, str) and stamp.endswith("Z"), "Build time must be UTC")
+    utc = datetime.fromisoformat(stamp.removesuffix("Z") + "+00:00").astimezone(timezone.utc)
+    info = re.findall(rb'<div data-bk-info[^>]*>', normal)
+    require(len(info) == 1 and all(value.encode("utf-8") in info[0] for value in (
+        'data-version="' + version + '"', 'data-revision="' + commit + '"',
+        'data-built="' + utc.strftime("%Y-%m-%d %H:%M UTC") + '"')),
+        "App information does not identify the exact build version, UTC time and commit")
+    source = "https://github.com/" + config["repository"]["owner"] + "/" + config["repository"]["name"] + "/tree/" + commit
+    require(('data-bk-source href="' + source + '"').encode() in normal, "Missing exact source revision link")
+    payloads = re.findall(rb'<script id="self-extract-payload" type="application/octet-stream">([\s\S]*?)</script>', compact)
+    require(len(payloads) == 1 and compact.isascii(), "Invalid self-extract wrapper")
+    payload = base64.b64decode(payloads[0], validate=True)
+    require(gzip.decompress(payload) == normal, "Self-extract HTML does not restore the readable HTML")
+    for key, value in (("source", normal), ("output", compact), ("compressedPayload", payload)):
+        require(wrap[key]["sha256"] == hashlib.sha256(value).hexdigest() and wrap[key]["bytes"] == len(value),
+                "Self-extract manifest mismatch: " + key)
+    require(files[".nojekyll"] == b"", ".nojekyll must be empty")
+    return files
+
 SEMVER = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\Z")
 COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 
@@ -27,8 +74,8 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(required(path).read_bytes()).hexdigest()
 
 
-def changelog_section(version: str) -> str:
-    text = required(ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+def changelog_section(version: str, commit: str) -> str:
+    text = git_file(commit, "CHANGELOG.md").decode("utf-8")
     start = re.search(rf"(?m)^## {re.escape(version)}(?:[ \t]+-[^\r\n]*)?[ \t]*$", text)
     if not start:
         raise ValueError(f"CHANGELOG.md has no section for version {version}")
@@ -44,50 +91,37 @@ def main() -> None:
     parser.add_argument("--output", default=str(ROOT / "release-assets"))
     parser.add_argument("--commit", required=True, help="Exact merged 40-character commit SHA")
     parser.add_argument("--run-id", default="", help="Build and validation workflow run ID")
+    parser.add_argument("--validated", type=Path, default=ROOT / "dist", help="Verified site directory")
+    parser.add_argument("--verify", action="store_true", help="Verify previously packaged assets without rewriting them")
     args = parser.parse_args()
 
-    config = json.loads(required(ROOT / "app.config.json").read_text(encoding="utf-8"))
+    require(COMMIT.fullmatch(args.commit), "Release must name the exact 40-character commit SHA")
+    require(subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip() == args.commit,
+            "Checkout does not match release SHA")
+    config = json.loads(git_file(args.commit, "app.config.json"))
+    require(config["repository"] == {"owner":"ttomohisa", "name":"htmlapps-pptx-diff"}, "Wrong repository")
     version = config["version"]
     if not isinstance(version, str) or not SEMVER.fullmatch(version):
         raise ValueError(f"Expected a stable SemVer version in app.config.json: {version!r}")
-    if not COMMIT.fullmatch(args.commit):
-        raise ValueError("Release must name the exact 40-character merged commit SHA")
 
     name = config["repository"]["name"]
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
         raise ValueError("Unexpected repository name in app.config.json")
 
-    dist = ROOT / "dist"
-    readable = required(dist / "index.html")
-    self_extract = required(dist / "index.self-extract.html")
-    dependency_manifest = required(dist / "dependency-manifest.json")
-    self_extract_manifest = required(dist / "self-extract-manifest.json")
-    expected_version = f'"version":"{version}"'.encode("utf-8")
-    if expected_version not in readable.read_bytes():
-        raise ValueError("Readable standalone version differs from app.config.json")
-
-    manifest = json.loads(self_extract_manifest.read_text(encoding="utf-8"))
-    if manifest["source"]["sha256"].lower() != sha256(readable):
-        raise ValueError("Self-extract manifest does not match the readable HTML")
-    if manifest["output"]["sha256"].lower() != sha256(self_extract):
-        raise ValueError("Self-extract manifest does not match the self-extracting HTML")
+    dist = args.validated.resolve()
+    if args.verify:
+        require({path.name for path in dist.iterdir()} == set(SITE_FILES), "Expected exactly the verified flat site files")
+    site = validate_site(config, args.commit, dist)
 
     # Match the naming convention of the existing v1.0.4 GitHub Release.
     prefix = f"{name}-v{version}"
     output = Path(args.output).resolve()
-    output.mkdir(parents=True, exist_ok=True)
-    download_files = [
-        (f"{prefix}.html", readable),
-        (f"{prefix}.self-extract.html", self_extract),
-    ]
-    for filename, source in download_files:
-        shutil.copyfile(source, output / filename)
+    download_files = {
+        f"{prefix}.html": site["index.html"],
+        f"{prefix}.self-extract.html": site["index.self-extract.html"],
+    }
 
     zip_inputs = [
-        ("index.html", readable),
-        ("index.self-extract.html", self_extract),
-        ("dependency-manifest.json", dependency_manifest),
-        ("self-extract-manifest.json", self_extract_manifest),
         ("README.md", ROOT / "README.md"),
         ("README.ja.md", ROOT / "README.ja.md"),
         ("APP_SPEC.md", ROOT / "APP_SPEC.md"),
@@ -101,25 +135,34 @@ def main() -> None:
     for file in sorted((ROOT / "licenses" / "bundled").iterdir()):
         if file.is_file():
             zip_inputs.append((file.relative_to(ROOT).as_posix(), file))
+    entries = {name: site[name] for name in SITE_FILES if name != ".nojekyll"}
+    entries.update({name: git_file(args.commit, source.relative_to(ROOT).as_posix())
+                    for name, source in zip_inputs})
     archive = output / f"{prefix}.zip"
-    with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as zipped:
-        for member_name, source in zip_inputs:
-            entry = ZipInfo(member_name, date_time=(1980, 1, 1, 0, 0, 0))
-            entry.compress_type = ZIP_DEFLATED
-            entry.external_attr = 0o644 << 16
-            zipped.writestr(entry, required(source).read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
-    with ZipFile(archive) as zipped:
-        if zipped.testzip() is not None:
-            raise ValueError("Distribution ZIP failed integrity verification")
+    if not args.verify:
+        output.mkdir(parents=True, exist_ok=True)
+        for filename, content in download_files.items():
+            (output / filename).write_bytes(content)
+        with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as zipped:
+            for member_name, content in entries.items():
+                entry = ZipInfo(member_name, date_time=(1980, 1, 1, 0, 0, 0))
+                entry.compress_type = ZIP_DEFLATED
+                entry.external_attr = 0o644 << 16
+                zipped.writestr(entry, content, compress_type=ZIP_DEFLATED, compresslevel=9)
+    with ZipFile(required(archive)) as zipped:
+        require(zipped.namelist() == list(entries) and zipped.testzip() is None and
+                all(zipped.read(name) == content for name, content in entries.items()),
+                "Distribution ZIP does not match the exact site and source files")
+    for filename, content in download_files.items():
+        require(required(output / filename).read_bytes() == content, "Release HTML differs from Pages build")
 
-    downloads = [name for name, _ in download_files] + [archive.name]
+    downloads = list(download_files) + [archive.name]
     checksums = "".join(f"{sha256(output / filename)}  {filename}\n" for filename in downloads)
-    (output / "SHA256SUMS.txt").write_text(checksums, encoding="ascii")
 
     run_url = f"https://github.com/{config['repository']['owner']}/{name}/actions/runs/{args.run_id}" if args.run_id else ""
     notes = (
         "## 変更内容 / Changes\n\n"
-        + changelog_section(version)
+        + changelog_section(version, args.commit)
         + f"\n\nVersion **{version}**; merged commit `{args.commit}`.\n\n"
         + "## Downloads\n\n"
         + "- `SHA256SUMS.txt`: SHA-256 checksums for the other downloads.\n"
@@ -131,7 +174,18 @@ def main() -> None:
         + "- The release HTML files are taken from the verified build artifacts, not rebuilt after validation.\n"
         + "- The ZIP and SHA-256 checksums were validated before publication.\n"
     )
-    (output / "release-notes.md").write_text(notes, encoding="utf-8")
+    outputs = {"SHA256SUMS.txt": checksums.encode("ascii"), "release-notes.md": notes.encode("utf-8")}
+    if not args.verify:
+        for filename, content in outputs.items():
+            (output / filename).write_bytes(content)
+    for filename, content in outputs.items():
+        require(required(output / filename).read_bytes() == content, "Release metadata mismatch: " + filename)
+    require({path.name for path in output.iterdir()} == set(downloads) | set(outputs),
+            "Unexpected Release file")
+    digest = sha256(output / "SHA256SUMS.txt")
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+            print("digest=" + digest, file=handle)
     print(f"[OK] Prepared v{version} release from commit {args.commit}")
     for filename in downloads + ["SHA256SUMS.txt", "release-notes.md"]:
         print("  " + str(output / filename))

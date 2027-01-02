@@ -24,7 +24,7 @@ GitHub Pages delivers the initial HTML. After it loads, PPTX parsing, slide matc
 - **Zoom a visual comparison** — Use the joined minus / percentage / plus controls beneath the slide at 50–200%. Select the percentage to return to 100%. The preview frame and slide pager remain fixed; drag with a mouse to pan enlarged content (swipe on phones). Neither action changes computed differences.
 - **Distinguish counts** — Breakdown numbers count changed elements, while filter numbers count slides. One change can be counted in more than one breakdown category.
 - **Match slides across revisions** — Compare corresponding slides without relying only on slide numbers, including added, removed, and moved slides.
-- **Review semantic changes** — Detect text, numbers, objects, images, layout, formatting, and speaker-note changes slide by slide.
+- **Review semantic changes** — Detect text, numbers (including currency symbols), objects, images, layout, formatting, and speaker-note changes slide by slide. Picture backgrounds, mirroring, run-level basic text formatting, paragraph alignment, slide visibility, and hyperlink/action targets are also checked.
 - **Confirm changes visually** — On desktop, Side by side uses the full result width with a compact slide list below; its complete preview is sized correctly on the first render. Other modes show the list beside the preview. On phones, the preview opens first, and you can switch to the slide list. The slide summary and change breakdown follow the comparison view. Step through individual changes and adjust the top slide opacity in Overlay mode.
 - **Keep chart previews visible** — Charts rendered by the embedded PPTX renderer are initialized after the slide DOM is mounted, so chart-heavy slides can be reviewed visually.
 - **Filter large comparisons** — Show only a change category or only slides that changed without altering the underlying comparison.
@@ -76,6 +76,8 @@ The arrows below the pager step through changes on the current slide. The first 
 
 Semantic Diff is the source of truth for detected changes. The visual renderer is used to confirm how those changes look on the slide.
 
+When slide aspect ratios differ, Overlay, Split and Blink align widths and top edges and retain the full height of both slides; the area outside a shorter slide is not part of that slide. With reduced-motion enabled, Blink uses a manual Original/Revised switch instead of animation.
+
 For text changes, PPTX Diff outlines the matched text box rather than guessing the exact changed word position on the rendered slide. The detailed before/after text view below the preview provides the fine-grained text and number highlighting.
 
 ### HTML report
@@ -84,17 +86,17 @@ Replacing or swapping files, comparing again, or changing geometry tolerance can
 
 The summary and previews cover only the exported slides. Uncheck **Include speaker note changes** to leave out note text and note-change counts. A slide changed only in its notes is then marked Unchanged unless it was moved or requires review. The comparison on screen is unaffected.
 
-The report contains static slide images and text, including text alternatives for the previews. Links within the slides are inactive. The report does not embed the original PPTX files. Even when notes are excluded, review the slide content before sharing.
+The report contains static slide images and text, including text alternatives for the previews. Object and image changes retain the localized change description, affected object names and available image resource details. Computed preview styles are shared within each static image to avoid unnecessary duplication without changing its resolution. Links within the slides are inactive. The report does not embed the original PPTX files. Even when notes are excluded, review the slide content before sharing.
 
 When `CompressionStream` is available, the report is gzip-compressed into a self-extracting HTML file. Opening that file uses `DecompressionStream` locally and does not require a network request.
 
 ## Publish with GitHub Pages
 
-The repository includes a workflow that builds the standalone HTML and deploys `dist/` to GitHub Pages.
+The repository includes a workflow that deploys the exact validated HTML used in each GitHub Release.
 
 1. Push the repository to GitHub as `htmlapps-pptx-diff`.
 2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
+3. Merge a pull request with an increased stable version into `main`. Manual runs validate and package the current build but do not publish it.
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-pptx-diff/`.
 
 Each deployment rebuilds the embedded dependency from its pinned lock entry, verifies the standalone HTML, and checks that runtime network access remains blocked.
@@ -152,8 +154,8 @@ The GitHub Pages version requires the initial page request, but the selected PPT
 - SmartArt, animations, transitions, complex groups, and some inherited PowerPoint behaviors are not compared in full detail.
 - High-fidelity rendering is intended for review, but it is not a complete PowerPoint rendering engine. Complex effects may differ from PowerPoint.
 - PPTX inputs larger than 100 MiB, ZIP entries larger than 64 MiB when expanded, and archives advertising more than 256 MiB of expanded data or containing more than 10,000 ZIP entries are rejected to limit memory exhaustion.
-- Heavily rewritten slides may be matched conservatively with a **Review** status. Shape kinds, picture crops, slide backgrounds and overlapping object stacking changes that cannot be described at property level are flagged for review; slide-size changes are reported under Layout.
-- Master/layout inheritance, animations and other unsupported effects may still escape semantic detection; use Visual compare for an additional check.
+- Heavily rewritten or ambiguous duplicate slides may be matched conservatively with a **Review** status. Shape kinds, picture crops, slide backgrounds and overlapping object stacking changes that cannot be described at property level are flagged for review; slide-size changes are reported under Layout.
+- Master/layout inheritance, animations and other unsupported effects may still escape semantic detection; use Visual compare for an additional check. Link destinations and actions are compared as metadata, and the comparison details show them as plain text.
 - Very large decks, high-resolution images, and chart-heavy presentations can use substantial browser memory.
 - A saved HTML report can contain presentation text, images, and speaker notes even though it does not contain the original PPTX binaries.
 - Compressed PPTX/report handling depends on the browser's `DecompressionStream` support; report compression additionally uses `CompressionStream` when available.
@@ -172,7 +174,7 @@ PPTX ZIP parsing, slide matching, Semantic Diff, filtering, and report generatio
 
 When a pull request is merged into `main` and `app.config.json` contains an unpublished stable Semantic Version, the `deploy-pages.yml` workflow builds and verifies the two standalone HTML files, then creates the matching `vX.Y.Z` Git tag and publishes a GitHub Release. Direct pushes and manual workflow runs do not publish releases. Existing tags and releases are never overwritten; a further release requires a version bump.
 
-Each release includes readable and self-extracting standalone HTML, a distribution ZIP with documentation and license notices, and `SHA256SUMS.txt`. Release downloads are made from the exact successful `main` build artifact; the Windows PR validation workflow also performs a dry-run of the release packaging. If publication fails, the Actions run can be retried. Merging PRs is always manual.
+Each release includes readable and self-extracting standalone HTML, a distribution ZIP with documentation and license notices, and `SHA256SUMS.txt`. Release downloads are made from the exact successful `main` build artifact; the Windows PR validation workflow also performs a dry-run of the release packaging. If publication fails, retry the original push workflow while its verified artifact is retained. A failed deploy or release job can reuse the same bytes; re-running all jobs reuses the original artifact. If Pages was disabled, enable it and re-run all jobs of that original workflow. If the retained artifact expired before recovery, bump the version rather than regenerating a different same-version release. An indeterminate Pages API result fails instead of being treated as disabled, and stale main revisions do not publish. Merging PRs is always manual.
 
 ## Contributing
 
