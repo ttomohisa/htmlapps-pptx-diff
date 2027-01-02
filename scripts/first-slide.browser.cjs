@@ -88,7 +88,7 @@ function slideXml(text) {
  </p:spTree></p:cSld>
 </p:sld>`;
 }
-function pptx(firstLabel,secondLabel='NOT_THE_FIRST_SLIDE') {
+function pptx(firstLabel,secondLabel='NOT_THE_FIRST_SLIDE',firstSlideXml=slideXml(firstLabel)) {
   const relNamespace='http://schemas.openxmlformats.org/package/2006/relationships';
   const slideType='http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide';
   const parts={
@@ -96,7 +96,7 @@ function pptx(firstLabel,secondLabel='NOT_THE_FIRST_SLIDE') {
     '_rels/.rels':'<Relationships xmlns="'+relNamespace+'"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>',
     'ppt/presentation.xml':'<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><p:sldIdLst><p:sldId id="256" r:id="rId1"/><p:sldId id="257" r:id="rId2"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/></p:presentation>',
     'ppt/_rels/presentation.xml.rels':'<Relationships xmlns="'+relNamespace+'"><Relationship Id="rId1" Type="'+slideType+'" Target="slides/slide1.xml"/><Relationship Id="rId2" Type="'+slideType+'" Target="slides/slide2.xml"/></Relationships>',
-    'ppt/slides/slide1.xml':slideXml(firstLabel),
+    'ppt/slides/slide1.xml':firstSlideXml,
     'ppt/slides/slide2.xml':slideXml(secondLabel)
   };
   if(secondLabel===null){
@@ -149,6 +149,16 @@ async function main(){
         const preview=async(slot,name,label)=>page.locator('#'+slot+'Input').setInputFiles({
           name,mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',buffer:pptx(label)
         });
+        // A paragraph's explicit color wins over the shape's fontRef fallback,
+        // even when the run has no rPr. Exercise the actual embedded renderer.
+        const colorSlide=slideXml('PARAGRAPH_COLOR')
+          .replace('</p:spPr>', '</p:spPr><p:style><a:fontRef idx="minor"><a:srgbClr val="FFFFFF"/></a:fontRef></p:style>')
+          .replace(/<a:p><a:r><a:rPr[\s\S]*?<\/a:rPr>/,
+            '<a:p><a:pPr><a:defRPr sz="3000"><a:solidFill><a:srgbClr val="16624F"/></a:solidFill></a:defRPr></a:pPr><a:r>');
+        await page.locator('#originalInput').setInputFiles({name:'colors.pptx',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',buffer:pptx('PARAGRAPH_COLOR',null,colorSlide)});
+        const ink=page.locator('#originalThumbnail .pptx-render-frame').getByText('PARAGRAPH_COLOR',{exact:true});
+        await ink.waitFor();
+        assert.equal(await ink.evaluate(e=>getComputedStyle(e).color),'rgb(22, 98, 79)','native renderer preserves explicit paragraph color');
         await preview('original','first.pptx','FIRST_SLIDE_ALPHA');
         assert.equal(await page.locator('.page-intro').isVisible(),false,'intro and local badge disappear after first PPTX');
         const replaceLink=page.locator('#originalInfo .file-replace-link');

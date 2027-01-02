@@ -98,6 +98,9 @@ def main() -> None:
         ("assets/screenshot.png", ROOT / "assets" / "screenshot.png"),
         ("assets/screenshot-en.png", ROOT / "assets" / "screenshot-en.png"),
     ]
+    for file in sorted((ROOT / "licenses" / "bundled").iterdir()):
+        if file.is_file():
+            zip_inputs.append((file.relative_to(ROOT).as_posix(), file))
     archive = output / f"{prefix}.zip"
     with ZipFile(archive, "w", compression=ZIP_DEFLATED, compresslevel=9) as zipped:
         for member_name, source in zip_inputs:

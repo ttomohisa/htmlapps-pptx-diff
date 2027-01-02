@@ -162,13 +162,13 @@ The GitHub Pages version requires the initial page request, but the selected PPT
 
 | Library | Version | License | Purpose |
 | --- | ---: | --- | --- |
-| @aiden0z/pptx-renderer | 1.2.4 | Apache-2.0 | High-fidelity PPTX slide rendering, including supported charts |
+| @aiden0z/pptx-renderer | 1.4.0 | Apache-2.0 | High-fidelity PPTX slide rendering, including supported charts |
 
 PPTX ZIP parsing, slide matching, Semantic Diff, filtering, and report generation are implemented in the app itself. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license details and the narrow local text-color compatibility patch applied before importing the embedded renderer.
 
 ## Release status
 
-**Source version: v1.1.2.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
+**Source version: v1.1.3.** See [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) for the current published version.
 
 When a pull request is merged into `main` and `app.config.json` contains an unpublished stable Semantic Version, the `deploy-pages.yml` workflow builds and verifies the two standalone HTML files, then creates the matching `vX.Y.Z` Git tag and publishes a GitHub Release. Direct pushes and manual workflow runs do not publish releases. Existing tags and releases are never overwritten; a further release requires a version bump.
 

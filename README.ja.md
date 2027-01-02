@@ -166,13 +166,13 @@ GitHub Pages版では最初のHTML配信は発生しますが、選択したPPTX
 
 | ライブラリ | バージョン | ライセンス | 用途 |
 | --- | ---: | --- | --- |
-| @aiden0z/pptx-renderer | 1.2.4 | Apache-2.0 | PPTXの高精細スライド表示、対応グラフの描画 |
+| @aiden0z/pptx-renderer | 1.4.0 | Apache-2.0 | PPTXの高精細スライド表示、対応グラフの描画 |
 
 PPTX ZIP解析、スライド対応付け、Semantic Diff、フィルター、レポート生成はアプリ側で実装しています。ライセンス詳細と、埋め込みレンダラー読み込み前に適用する限定的な文字色互換補正については [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を確認してください。
 
 ## リリース状況
 
-**このソースのバージョン：v1.1.2。** 公開済みの最新版は [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) から確認できます。
+**このソースのバージョン：v1.1.3。** 公開済みの最新版は [GitHub Releases](https://github.com/ttomohisa/htmlapps-pptx-diff/releases/latest) から確認できます。
 
 Pull Requestを `main` にマージし、`app.config.json` のバージョンが未公開の正式なSemantic Versioning形式であれば、`deploy-pages.yml` が単一HTMLをビルド・検証した後、`vX.Y.Z` のGitタグとGitHub Releaseを自動作成します。直接pushした場合や手動ワークフロー実行ではリリースしません。公開済みのタグ・Releaseは上書きしないため、次のリリースにはバージョン更新が必要です。
 

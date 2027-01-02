@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Update the offline PPTX renderer from 1.2.4 to 1.4.0. Use its native paragraph color handling, block external media on every rendering path, and include its bundled notices in Help and the release ZIP.
+- Update preview tooling to Playwright 1.66.1 and Wrangler 4.177.0. Correct the dependency sync script so it accepts a single selected dependency ID.
+
 ## 1.1.2
 
 - Keep slide previews in saved reports separate from the report document as static images. Only the compressed file's loader requires a script.

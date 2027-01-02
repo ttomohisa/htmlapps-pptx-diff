@@ -1396,9 +1396,16 @@
             <dl class="about-list">
               <div class="about-row"><dt>@aiden0z/pptx-renderer</dt><dd><span id="rendererVersion">—</span> · Apache License 2.0</dd></div>
             </dl>
-            <p class="license-text" data-i18n="rendererPurpose">スライドのプレビューに使用しています。表示時に文字色の優先順位を補正しています。</p>
+            <p class="license-text" data-i18n="rendererPurpose">スライドのプレビューに使用しています。</p>
             <p class="bk-source"><span data-i18n="rendererProject">ライブラリの配布元</span><a id="rendererProject" target="_blank" rel="noopener noreferrer"></a></p>
             <pre class="license-text" id="rendererLicenseText"><!--BK:RENDERERLICENSE--></pre>
+            <details>
+              <summary data-i18n="rendererNotices">レンダラーに含まれる素材とライセンス</summary>
+              <p class="bk-source"><span>mtx-decompressor 1.4.2</span><a href="https://github.com/ChristopherVR/mtx-decompressor/tree/v1.4.2" target="_blank" rel="noopener noreferrer">Source (v1.4.2)</a></p>
+              <pre class="license-text" id="mplLicenseText"><!--BK:MPLLICENSE--></pre>
+              <pre class="license-text" id="ecmaNoticeText"><!--BK:ECMANOTICE--></pre>
+              <pre class="license-text" id="rendererNoticesText"><!--BK:RENDERERNOTICES--></pre>
+            </details>
           </details>
           <div data-bk-info data-name="<!--BK:NAME-->" data-version="<!--BK:VERSION-->" data-built="<!--BK:TIME-->" data-revision="<!--BK:REV-->" data-variant="<!--BK:VARIANT-->">
             <p class="bk-credit"><!--BK:CREDIT--></p>
@@ -1550,7 +1557,7 @@
           helpReplacement:'レポートの作成中にファイルを変更・入れ替えたり、再比較したり、位置やサイズの判定を変えたりすると、保存は中止されます。',
           helpPrivacyTitle:'プライバシー',
           helpPrivacyBody:'ファイルは端末内で処理し、外部へ送信しません。レポートを共有する前に、資料の文字や画像、発表者ノートに公開できない情報がないか確認してください。',
-          rendererPurpose:'スライドのプレビューに使用しています。表示時に文字色の優先順位を補正しています。',
+          rendererNotices:'レンダラーに含まれる素材とライセンス',rendererPurpose:'スライドのプレビューに使用しています。',
           rendererProject:'ライブラリの配布元',
           buildInfo:'アプリ情報',
           appVersion:'バージョン',
@@ -1586,7 +1593,7 @@
           helpReplacement:'Replacing or swapping files, comparing again or changing the position and size tolerance cancels a report in progress.',
           helpPrivacyTitle:'Privacy',
           helpPrivacyBody:'Files stay on your device. Check the report for sensitive text, images and speaker notes before sharing it.',
-          rendererPurpose:'Renders slide previews. PPTX Diff adjusts text color precedence at runtime.',
+          rendererNotices:'Renderer component notices and licenses',rendererPurpose:'Renders slide previews.',
           rendererProject:'Library source',
           buildInfo:'About this app',
           appVersion:'Version',
@@ -1742,7 +1749,7 @@
         let handle=null;
         try{
           handle=module.renderSlide(thumb.presentation,rendererSlide,{
-            mediaUrlCache,pdfjs:false,
+            mediaUrlCache,pdfjs:false,externalMedia:'block',
             onNodeError:(nodeId,error)=>console.warn('Thumbnail node',nodeId,error)
           });
           const frame=document.createElement('div');frame.className='pptx-render-frame';frame.append(handle.element);
@@ -2807,7 +2814,7 @@
         let handle=null;
         try{
           handle=module.renderSlide(presentation,rendererSlide,{
-            mediaUrlCache:state.rendererMediaCaches[side],pdfjs:false,
+            mediaUrlCache:state.rendererMediaCaches[side],pdfjs:false,externalMedia:'block',
             onNodeError:(nodeId,error)=>console.warn('Slide list thumbnail node',nodeId,error)
           });
           const frame=document.createElement('div');frame.className='pptx-render-frame';frame.append(handle.element);
@@ -3222,22 +3229,12 @@
         for(const value of cache.values()){ if(typeof value==='string'&&value.startsWith('blob:')) try{URL.revokeObjectURL(value);}catch{} }
         cache.clear();
       }
-      function patchRendererTextColorPrecedence(source) {
-        // @aiden0z/pptx-renderer 1.2.4 can let shape fontRef color override a
-        // paragraph defRPr color when the individual run has no rPr. PowerPoint
-        // gives the resolved paragraph/run color precedence, so patch the pinned
-        // standalone module before importing it. Keep this exact and fail soft.
-        const oldExpr='i != null && i.fontRefColor ? Q = tt ? H.color : i.fontRefColor : i != null && i.cellTextColor && !tt ? Q = i.cellTextColor : Q = H.color';
-        const newExpr='i != null && i.fontRefColor ? Q = H.color ?? i.fontRefColor : i != null && i.cellTextColor && !tt ? Q = H.color ?? i.cellTextColor : Q = H.color';
-        if(!source.includes(oldExpr)) { console.warn('PPTX renderer text-color compatibility patch was not applied.'); return source; }
-        return source.replace(oldExpr,newExpr);
-      }
       async function loadHighFidelityRenderer() {
         if(state.rendererModule) return state.rendererModule;
         if(state.rendererModulePromise) return state.rendererModulePromise;
         state.rendererModulePromise=(async()=>{
           if(!window.StandaloneAssets?.has('pptx-renderer','browser')) return null;
-          const code=patchRendererTextColorPrecedence(await StandaloneAssets.textAsync('pptx-renderer','browser'));
+          const code=await StandaloneAssets.textAsync('pptx-renderer','browser');
           const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})); state.rendererModuleUrl=url;
           try{ state.rendererModule=await import(url); return state.rendererModule; }
           catch(error){ URL.revokeObjectURL(url); state.rendererModuleUrl=''; console.warn('PPTX renderer unavailable',error); return null; }
@@ -3375,7 +3372,7 @@
           // only when their container is connected and has a measurable size. Mount the
           // slide immediately, then await ready; awaiting first leaves chart containers
           // detached and ECharts intentionally skips initialization.
-          handle=module.renderSlide(presentation,rendererSlide,{mediaUrlCache,pdfjs:false,onNodeError:(nodeId,error)=>console.warn('PPTX node',nodeId,error)});
+          handle=module.renderSlide(presentation,rendererSlide,{mediaUrlCache,pdfjs:false,externalMedia:'block',onNodeError:(nodeId,error)=>console.warn('PPTX node',nodeId,error)});
           frame=document.createElement('div'); frame.className='pptx-render-frame'; frame.append(handle.element);
           // Keep the selected highlight when the renderer replaces the structural preview.
           mount.replaceChildren(frame,overlay); state.visualRenderHandles.push(handle);
@@ -3735,7 +3732,7 @@
         if(!module||!presentation) return null;
         const rendererSlide=presentation.slides?.[Math.max(0,slide.index-1)]; if(!rendererSlide) return null;
         const chartInstances=new Set();
-        const handle=module.renderSlide(presentation,rendererSlide,{mediaUrlCache:context.mediaCaches[side],chartInstances,pdfjs:false,onNodeError:(nodeId,error)=>console.warn('PPTX report node',nodeId,error)});
+        const handle=module.renderSlide(presentation,rendererSlide,{mediaUrlCache:context.mediaCaches[side],chartInstances,pdfjs:false,externalMedia:'block',onNodeError:(nodeId,error)=>console.warn('PPTX report node',nodeId,error)});
         let host=null;
         try{
           // Keep the rendered slide connected while renderer async tasks run. ECharts

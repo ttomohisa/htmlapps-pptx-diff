@@ -58,7 +58,7 @@
 ## 1. Product identity
 
 - **Name:** PPTX Diff
-- **Version:** v1.1.2
+- **Version:** v1.1.3
 - **Purpose:** Compare two `.pptx` files locally, match corresponding slides, review semantic and visual changes, compare speaker notes, and save a local high-fidelity HTML report.
 - **Primary users:** People reviewing revisions of business presentations.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`.
@@ -375,14 +375,14 @@ Current stable Chrome and Edge are primary. Firefox and Safari are best-effort. 
 - Semantic changes for the selected slide are repeated immediately below the visual canvas.
 - Split comparison uses only the draggable boundary handle on the canvas. No duplicate range slider is shown.
 - Overlay comparison lets the user choose Original or Revised as the upper semi-transparent layer.
-- Visual rendering uses the same embedded `@aiden0z/pptx-renderer` 1.2.4 integration as Presentation Video Maker when available.
+- Visual rendering uses the embedded `@aiden0z/pptx-renderer` 1.4.0 browser module when available.
 - Semantic Diff remains the source of truth. The renderer is used for visual confirmation only.
 - If the high-fidelity renderer cannot initialize, the local structural renderer remains available as a fallback.
 
 
 ### Text color compatibility correction
 
-The pinned `@aiden0z/pptx-renderer` 1.2.4 browser module is patched in memory before import so paragraph/run colors resolved from `defRPr` are not incorrectly replaced by the shape-style `fontRef` color. This corrects cases such as explicit `#16624F` text rendering as theme `lt1` white.
+The renderer handles explicit paragraph/run colors before shape-level font references without rewriting its code. All render paths block external media and keep the optional PDF.js integration off.
 
 ### Visual change marker precision
 
